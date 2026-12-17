@@ -1,0 +1,124 @@
+export type Lang = 'en' | 'he';
+
+/** A localized string. */
+export interface L {
+  en: string;
+  he: string;
+}
+
+export type Intent = 'drinks' | 'chat' | 'dance' | 'deep';
+export type Gender = 'woman' | 'man' | 'nonbinary';
+export type PromptKey = 'ideal' | 'askMe' | 'tonight';
+
+export interface Spot {
+  id: string;
+  name: L;
+  vibe: L;
+  emoji: string;
+  /** Position on the stylized area map, in percent. */
+  x: number;
+  y: number;
+}
+
+export interface Profile {
+  id: string;
+  name: L;
+  age: number;
+  gender: Gender;
+  spotId: string;
+  hue: number;
+  bio: L;
+  intents: Intent[];
+  prompt: { key: PromptKey; answer: L };
+  distanceKm: number;
+  lastActiveMin: number;
+  /** Optional photo URL (e.g. /profiles/maya.jpg). Falls back to a gradient initial. */
+  photo?: string;
+}
+
+export type VenueCategory = 'bar' | 'restaurant' | 'hangout';
+
+export interface Venue {
+  id: string;
+  name: L;
+  category: VenueCategory;
+  spotId: string;
+  emoji: string;
+  perk: L;
+  details: L;
+  passPrice: number;
+  rating: number;
+  distanceKm: number;
+  hours: string;
+}
+
+export interface Message {
+  id: string;
+  from: 'me' | 'them';
+  at: number;
+  /** Free text typed by the user. */
+  text?: string;
+  /** Localized text (seeded / mock replies). */
+  textL?: L;
+  /** Attached date-perk suggestion. */
+  venueId?: string;
+}
+
+export interface Conversation {
+  profileId: string;
+  messages: Message[];
+  unread: number;
+}
+
+export interface PerkPass {
+  id: string;
+  venueId: string;
+  code: string;
+  phone: string;
+  purchasedAt: number;
+  status: 'active' | 'used';
+}
+
+export type Tab = 'discover' | 'dates' | 'chats' | 'perks';
+
+export type VideoSceneId = 'cafe' | 'beach' | 'horses' | 'sunset' | 'forest' | 'city' | 'lounge' | 'night' | 'travel';
+
+export type OnboardingStage = 'splash' | 'photo' | 'app';
+export type PolishPreset = 'natural' | 'golden' | 'neon';
+
+export type DateTypeId = 'coffee' | 'horses' | 'beach' | 'drinks';
+
+export interface DateType {
+  id: DateTypeId;
+  name: L;
+  short: L;
+  desc: L;
+  emoji: string;
+  /** Two colors for the thumbnail gradient. */
+  colors: [string, string];
+}
+
+export interface DateInvite {
+  profileId: string;
+  dateType: DateTypeId;
+  status: 'sent' | 'accepted' | 'declined';
+  sentAt: number;
+}
+
+/** chatting → (timer ends) decision → date | continued */
+export type TimedChatPhase = 'chatting' | 'decision' | 'date' | 'continued';
+
+export interface TimedChat {
+  profileId: string;
+  dateType: DateTypeId;
+  endsAt: number;
+  phase: TimedChatPhase;
+}
+
+export interface DiscoveryFilters {
+  intents: Intent[];
+  show: 'everyone' | 'women' | 'men';
+  ageMin: number;
+  ageMax: number;
+  maxKm: number;
+}
