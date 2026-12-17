@@ -90,57 +90,57 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
         background: `radial-gradient(circle at 34% 28%, hsl(${profile.hue} 90% 78%) 0%, hsl(${profile.hue} 70% 52%) 42%, hsl(${(profile.hue + 40) % 360} 65% 24%) 100%)`,
       }}
     >
-      <span className="font-light text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]" style={{ fontSize: '44cqw' }}>
+      <span className="font-light text-ivory drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]" style={{ fontSize: '44cqw' }}>
         {themName.charAt(0)}
       </span>
     </div>
   );
 
   const myFace = camOff ? (
-    <div className="grid size-full place-items-center bg-[#12162e] text-[#9fa7cc]" style={{ fontSize: '24cqw' }}>
+    <div className="grid size-full place-items-center bg-[#14141C] text-[#948E83]" style={{ fontSize: '24cqw' }}>
       📷
     </div>
   ) : photo ? (
     <PolishedPhoto src={photo} preset={preset} className="size-full" />
   ) : (
-    <div className="grid size-full place-items-center bg-[linear-gradient(135deg,#7c5cff,#ec6f9d)] font-light text-white" style={{ fontSize: '40cqw' }}>
+    <div className="grid size-full place-items-center bg-[linear-gradient(135deg,#FF2E93,#F5C542)] font-light text-ivory" style={{ fontSize: '40cqw' }}>
       {myName.charAt(0)}
     </div>
   );
 
   return (
-    <div className="fixed inset-0 z-50 mx-auto max-w-md overflow-hidden bg-[#090b18] text-[#f4f6ff] animate-fade-in">
+    <div className="fixed inset-0 z-50 mx-auto max-w-md overflow-hidden bg-[#0A0A0F] text-[#F5F1E8] animate-fade-in">
       {/* One continuous panoramic scene behind everything */}
       <SceneBackground scene={scene} variant="wide" dim={0.3} animated />
       {/* Dark readability overlay + ambient neon glows (purple / pink / cyan) */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,11,24,0.7)_0%,rgba(9,11,24,0.35)_25%,rgba(11,14,32,0.5)_55%,rgba(9,11,24,0.88)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_40%_at_50%_18%,rgba(139,92,246,0.28),transparent_70%),radial-gradient(ellipse_60%_35%_at_100%_60%,rgba(236,72,153,0.16),transparent_70%),radial-gradient(ellipse_70%_40%_at_50%_92%,rgba(56,189,248,0.2),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,15,0.7)_0%,rgba(10,10,15,0.35)_25%,rgba(10,10,15,0.5)_55%,rgba(10,10,15,0.88)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_40%_at_50%_18%,rgba(245,197,66,0.28),transparent_70%),radial-gradient(ellipse_60%_35%_at_100%_60%,rgba(255,46,147,0.16),transparent_70%),radial-gradient(ellipse_70%_40%_at_50%_92%,rgba(245,197,66,0.2),transparent_70%)]" />
 
       <div className="relative flex h-full flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(0.9rem,env(safe-area-inset-top))] text-xs">
-          <span className="flex items-center gap-1.5 rounded-full bg-[rgba(18,22,46,0.75)] px-2.5 py-1 font-bold uppercase tracking-wide text-[#f4f6ff] ring-1 ring-[rgba(148,118,255,0.35)] backdrop-blur-md">
-            <span className="size-1.5 animate-pulse rounded-full bg-[#ec4899]" />
+          <span className="flex items-center gap-1.5 rounded-full bg-[rgba(20,20,28,0.75)] px-2.5 py-1 font-bold uppercase tracking-wide text-[#F5F1E8] ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md">
+            <span className="size-1.5 animate-pulse rounded-full bg-[#FF2E93]" />
             {t('simulated')}
           </span>
-          <span className="rounded-full bg-[rgba(18,22,46,0.75)] px-3 py-1 font-mono text-sm font-bold tabular-nums ring-1 ring-[rgba(148,118,255,0.35)] backdrop-blur-md" dir="ltr">
+          <span className="rounded-full bg-[rgba(20,20,28,0.75)] px-3 py-1 font-mono text-sm font-bold tabular-nums ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md" dir="ltr">
             {formatMmSs(elapsed * 1000)}
-            <span className="ms-2 text-xs font-normal text-[#9fa7cc]">
+            <span className="ms-2 text-xs font-normal text-[#948E83]">
               {Math.min(shown, script.length)}/{script.length}
             </span>
           </span>
           <button
             onClick={cycleScene}
-            className="rounded-full bg-[rgba(18,22,46,0.75)] px-2.5 py-1 font-semibold ring-1 ring-[rgba(148,118,255,0.35)] backdrop-blur-md"
+            className="rounded-full bg-[rgba(20,20,28,0.75)] px-2.5 py-1 font-semibold ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md"
           >
             {SCENE_EMOJI[scene]} {t(`scene_${scene}`)} ⟳
           </button>
         </div>
 
         {/* Script progress */}
-        <div className="mx-4 h-[3px] overflow-hidden rounded-full bg-white/10">
+        <div className="mx-4 h-[3px] overflow-hidden rounded-full bg-ivory/10">
           <div
-            className="h-full bg-[linear-gradient(90deg,#7c5cff_0%,#c850c0_55%,#ec6f9d_100%)] transition-[width] duration-500"
+            className="h-full bg-[linear-gradient(90deg,#FF2E93_0%,#F5C542_100%)] transition-[width] duration-500"
             style={{ width: `${progress * 100}%` }}
           />
         </div>
@@ -161,11 +161,11 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
                 key={`${epoch}-${shown - arr.length + i}`}
                 className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[15px] font-medium leading-snug shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-opacity animate-fade-up ${
                   mine
-                    ? 'self-end rounded-ee-sm bg-[#f5e6ff] text-[#161029]'
-                    : 'self-start rounded-es-sm bg-[rgba(15,20,42,0.88)] text-white ring-1 ring-[rgba(148,118,255,0.35)] backdrop-blur-md'
+                    ? 'self-end rounded-ee-sm bg-[#F5F1E8] text-[#0A0A0F]'
+                    : 'self-start rounded-es-sm bg-[rgba(20,20,28,0.88)] text-ivory ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md'
                 } ${isLatest ? 'opacity-100' : 'opacity-75'}`}
               >
-                <span className={`block text-[11px] font-bold ${mine ? 'text-[#6d28d9]' : 'text-[#f9a8d4]'}`}>
+                <span className={`block text-[11px] font-bold ${mine ? 'text-[#C2146D]' : 'text-[#F5C542]'}`}>
                   {mine ? myName : themName}
                   {isLatest && speaking === line.from && !speakerMuted && <span className="ms-1">🔊</span>}
                 </span>
@@ -188,7 +188,7 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
         </div>
 
         {/* Controls on a glass bar */}
-        <div className="mx-3 mb-[max(0.9rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-3 rounded-full bg-[rgba(18,22,46,0.78)] px-3 py-2.5 ring-1 ring-[rgba(148,118,255,0.35)] backdrop-blur-xl">
+        <div className="mx-3 mb-[max(0.9rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-3 rounded-full bg-[rgba(20,20,28,0.78)] px-3 py-2.5 ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-xl">
           <ControlButton active={speakerMuted} onClick={toggleSpeaker} label={speakerMuted ? t('unmuteSpeaker') : t('muteSpeaker')}>
             {speakerMuted ? '🔈' : '🔊'}
           </ControlButton>
@@ -203,7 +203,7 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
           </ControlButton>
           <button
             onClick={() => setUserEnded(true)}
-            className="flex h-11 items-center gap-2 rounded-full bg-rose-600 px-5 font-bold text-white shadow-lg shadow-rose-900/50 active:scale-95"
+            className="flex h-11 items-center gap-2 rounded-full bg-danger px-5 font-bold text-ivory shadow-lg shadow-danger/30 active:scale-95"
           >
             <svg viewBox="0 0 24 24" className="size-5 rotate-[135deg]" fill="currentColor" aria-hidden>
               <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z" />
@@ -212,13 +212,13 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
           </button>
         </div>
 
-        {!speechSupported && <p className="pb-2 text-center text-[11px] text-[#9fa7cc]">{t('speechUnsupported')}</p>}
+        {!speechSupported && <p className="pb-2 text-center text-[11px] text-[#948E83]">{t('speechUnsupported')}</p>}
       </div>
 
       {connecting && (
-        <div className="absolute inset-0 grid place-items-center bg-[rgba(9,11,24,0.55)] backdrop-blur-sm">
+        <div className="absolute inset-0 grid place-items-center bg-[rgba(10,10,15,0.55)] backdrop-blur-sm">
           <p className="flex items-center gap-2 font-semibold">
-            <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-[#8b5cf6]" />
+            <span className="size-4 animate-spin rounded-full border-2 border-ivory/30 border-t-[#F5C542]" />
             {t('connecting')}
           </p>
         </div>
@@ -239,7 +239,7 @@ function ControlButton({ children, onClick, active, label }: { children: ReactNo
       title={label}
       aria-pressed={active}
       className={`grid size-11 place-items-center rounded-full text-lg transition active:scale-95 ${
-        active ? 'bg-[#f4f6ff] text-[#090b18]' : 'bg-white/10 hover:bg-white/20'
+        active ? 'bg-[#F5F1E8] text-[#0A0A0F]' : 'bg-ivory/10 hover:bg-ivory/20'
       }`}
     >
       {children}

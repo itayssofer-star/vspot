@@ -9,10 +9,10 @@ export function Chip({ active, onClick, children }: { active?: boolean; onClick?
     <button
       type="button"
       onClick={onClick}
-      className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition ${
+      className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide transition ${
         active
-          ? 'btn-neon ring-transparent'
-          : 'bg-white/5 text-slate-300 ring-white/10 hover:bg-white/10'
+          ? 'border-gold bg-gold text-ink-950'
+          : 'border-ivory/12 bg-ink-900 text-ivory-dim hover:border-gold/50 hover:text-ivory'
       }`}
     >
       {children}
@@ -23,7 +23,7 @@ export function Chip({ active, onClick, children }: { active?: boolean; onClick?
 export function IntentTag({ intent }: { intent: Intent }) {
   const { t } = useI18n();
   return (
-    <span className="whitespace-nowrap rounded-full bg-white/8 px-2 py-0.5 text-[11px] text-slate-200">
+    <span className="whitespace-nowrap rounded-full bg-ivory/8 px-2 py-0.5 text-[11px] text-ivory-dim">
       {INTENT_EMOJI[intent]} {t(`intent_${intent}`)}
     </span>
   );

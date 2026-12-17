@@ -10,7 +10,7 @@ interface PresetDef {
 export const POLISH_PRESETS: Record<PolishPreset, PresetDef> = {
   natural: { filter: 'brightness(1.08) contrast(1.06) saturate(1.18)', tint: 'rgba(255, 190, 160, 0.35)' },
   golden: { filter: 'brightness(1.1) contrast(1.05) saturate(1.25) sepia(0.2) hue-rotate(-6deg)', tint: 'rgba(253, 186, 116, 0.55)' },
-  neon: { filter: 'brightness(1.06) contrast(1.14) saturate(1.4) hue-rotate(6deg)', tint: 'rgba(217, 70, 239, 0.45)' },
+  neon: { filter: 'brightness(1.06) contrast(1.14) saturate(1.4) hue-rotate(6deg)', tint: 'rgba(255, 46, 147, 0.45)' },
 };
 
 interface Props {
@@ -32,7 +32,7 @@ export function PolishedPhoto({ src, preset, enhanced = true, className = '', al
   const fade = `transition-all duration-500 ${enhanced ? 'opacity-100' : 'opacity-0'}`;
 
   return (
-    <div className={`relative overflow-hidden bg-night-700 ${className}`}>
+    <div className={`relative overflow-hidden bg-ink-700 ${className}`}>
       <img
         src={src}
         alt={alt}

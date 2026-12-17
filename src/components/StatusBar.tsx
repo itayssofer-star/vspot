@@ -15,19 +15,19 @@ export function StatusBar() {
   const { photo, preset, restartOnboarding } = useMe();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[rgba(148,118,255,0.35)] bg-[rgba(18,22,46,0.92)] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
       <div className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-2">
-          <span className="text-xs tabular-nums text-slate-400">{formatClock(now)}</span>
+          <span className="text-xs tabular-nums text-muted">{formatClock(now)}</span>
           {photo && (
             <button onClick={restartOnboarding} title={t('redoOnboarding')} aria-label={t('redoOnboarding')} className="rounded-full">
-              <PolishedPhoto src={photo} preset={preset} className="size-8 rounded-full ring-2 ring-glow-pink/50" />
+              <PolishedPhoto src={photo} preset={preset} className="size-8 rounded-full ring-2 ring-pink/50" />
             </button>
           )}
           <button
             onClick={toggleLang}
-            className="rounded-full border border-white/10 px-3 py-1 text-xs font-medium text-slate-200 hover:bg-white/10"
+            className="rounded-full border border-ivory/10 px-3 py-1 text-xs font-medium text-ivory-dim hover:bg-ivory/10"
           >
             {t('language')}
           </button>
@@ -38,12 +38,12 @@ export function StatusBar() {
         {/* Evening status */}
         <div
           className={`flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-1.5 ${
-            isActive ? 'bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/30' : 'bg-slate-500/10 text-slate-300 ring-1 ring-white/10'
+            isActive ? 'bg-gold/10 text-gold ring-1 ring-gold/30' : 'bg-muted-dim/10 text-ivory-soft ring-1 ring-ivory/10'
           }`}
         >
           <span className="relative flex size-2 shrink-0">
-            {isActive && <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping-slow" />}
-            <span className={`relative size-2 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-500'}`} />
+            {isActive && <span className="absolute inset-0 rounded-full bg-gold animate-ping-slow" />}
+            <span className={`relative size-2 rounded-full ${isActive ? 'bg-gold' : 'bg-muted-dim'}`} />
           </span>
           <span className="truncate font-medium">
             {isActive
@@ -58,15 +58,15 @@ export function StatusBar() {
           title={t('demoHint')}
           className={`shrink-0 rounded-full px-3 py-1.5 font-semibold ring-1 transition ${
             mode === 'auto'
-              ? 'bg-white/5 text-slate-300 ring-white/10'
-              : 'bg-glow-violet/15 text-glow-violet ring-glow-violet/40'
+              ? 'bg-ivory/5 text-ivory-soft ring-ivory/10'
+              : 'bg-gold/15 text-gold ring-gold/40'
           }`}
         >
           {t('demo')}: {t(MODE_KEY[mode])}
         </button>
       </div>
 
-      <div className="mt-2 flex items-center gap-1 text-xs text-slate-400">
+      <div className="mt-2 flex items-center gap-1 text-xs text-muted">
         <span aria-hidden>📍</span>
         {t('area')}
       </div>

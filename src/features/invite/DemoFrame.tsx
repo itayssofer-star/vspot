@@ -6,11 +6,11 @@ import { EveningGlow } from '../../components/EveningGlow';
 export function DemoFrame({ children, onClose }: { children: ReactNode; onClose?: () => void }) {
   const { t } = useI18n();
   return (
-    <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-night-950 animate-fade-in">
-      <div className="flex items-center justify-between bg-glow-violet/20 px-4 py-2 text-xs font-semibold text-glow-violet">
+    <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-ink-950 animate-fade-in">
+      <div className="flex items-center justify-between bg-gold/20 px-4 py-2 text-xs font-semibold text-gold">
         <span>👀 {t('demoTheirView')}</span>
         {onClose && (
-          <button onClick={onClose} className="rounded-full px-2 py-0.5 hover:bg-white/10" aria-label={t('close')}>
+          <button onClick={onClose} className="rounded-full px-2 py-0.5 hover:bg-ivory/10" aria-label={t('close')}>
             ✕
           </button>
         )}

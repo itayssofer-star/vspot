@@ -34,13 +34,13 @@ export function InviteProgress({ profile, stage, scene, onSceneChange, onAccepte
         <div className="relative mx-auto grid size-28 place-items-center">
           {stage === 'sending' && (
             <>
-              <span className="absolute inset-0 rounded-full bg-glow-pink/30 animate-ping-slow" />
-              <span className="absolute inset-0 rounded-full bg-glow-violet/30 animate-ping-slow" style={{ animationDelay: '1.1s' }} />
+              <span className="absolute inset-0 rounded-full bg-pink/30 animate-ping-slow" />
+              <span className="absolute inset-0 rounded-full bg-gold/30 animate-ping-slow" style={{ animationDelay: '1.1s' }} />
             </>
           )}
           <Avatar profile={profile} size="lg" online />
           {stage === 'accepted' && (
-            <span className="absolute -bottom-1 end-1 grid size-9 place-items-center rounded-full bg-emerald-500 text-lg font-black text-white ring-4 ring-night-800 animate-pop">
+            <span className="absolute -bottom-1 end-1 grid size-9 place-items-center rounded-full bg-gold text-lg font-black text-ink-950 ring-4 ring-ink-800 animate-pop">
               ✓
             </span>
           )}
@@ -51,27 +51,27 @@ export function InviteProgress({ profile, stage, scene, onSceneChange, onAccepte
             <p className="mt-5 text-lg font-bold">{t('sendingInvite', { name })}</p>
             <div className="mt-3 flex justify-center gap-1.5">
               {[0, 1, 2].map((i) => (
-                <span key={i} className="size-2 animate-bounce rounded-full bg-glow-pink" style={{ animationDelay: `${i * 0.15}s` }} />
+                <span key={i} className="size-2 animate-bounce rounded-full bg-pink" style={{ animationDelay: `${i * 0.15}s` }} />
               ))}
             </div>
-            <button onClick={onCancel} className="mt-6 text-sm text-slate-400 hover:text-white">
+            <button onClick={onCancel} className="mt-6 text-sm text-muted hover:text-ivory">
               {t('cancel')}
             </button>
           </>
         ) : (
           <>
-            <p className="mt-5 text-xl font-bold text-emerald-300 animate-fade-up">
+            <p className="mt-5 text-xl font-bold text-gold animate-fade-up">
               🎉 {t(`acceptedInvite_${profile.gender}`, { name })}
             </p>
-            <p className="mb-2 mt-5 text-start text-xs font-semibold text-slate-400">{t('dateBackground')}</p>
+            <p className="mb-2 mt-5 text-start text-xs font-semibold text-muted">{t('dateBackground')}</p>
             <ScenePicker value={scene} onChange={onSceneChange} />
             <button
               onClick={onStart}
-              className="mt-5 w-full rounded-2xl btn-neon py-3.5 font-bold text-white"
+              className="mt-5 w-full rounded-2xl btn-neon py-3.5 font-bold text-ivory"
             >
               🎥 {t('startVideoDate')}
             </button>
-            <button onClick={onCancel} className="mt-3 text-sm text-slate-400 hover:text-white">
+            <button onClick={onCancel} className="mt-3 text-sm text-muted hover:text-ivory">
               {t('cancel')}
             </button>
           </>

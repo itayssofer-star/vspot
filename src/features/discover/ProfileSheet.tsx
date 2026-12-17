@@ -27,16 +27,16 @@ export function ProfileSheet({ profile, onClose }: { profile: Profile | null; on
           <h2 className="text-xl font-bold">
             {l(profile.name)}, {profile.age}
           </h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             {spot?.emoji} {spot && t('atSpot', { spot: l(spot.name) })} · {t('kmAway', { km: profile.distanceKm })}
           </p>
         </div>
       </div>
 
-      <p className="mt-4 text-sm text-slate-200">{l(profile.bio)}</p>
+      <p className="mt-4 text-sm text-ivory-dim">{l(profile.bio)}</p>
 
-      <div className="mt-4 rounded-2xl bg-night-950/50 p-4 ring-1 ring-white/5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-glow-pink">{t(`prompt_${profile.prompt.key}`)}</p>
+      <div className="mt-4 rounded-2xl bg-ink-950/50 p-4 ring-1 ring-ivory/5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-pink">{t(`prompt_${profile.prompt.key}`)}</p>
         <p className="mt-1 text-base font-medium">{l(profile.prompt.answer)}</p>
       </div>
 
@@ -48,13 +48,13 @@ export function ProfileSheet({ profile, onClose }: { profile: Profile | null; on
 
       {evening.isActive ? (
         <>
-          <p className="mb-2 mt-5 text-xs font-semibold text-slate-400">{t('icebreakers')}</p>
+          <p className="mb-2 mt-5 text-xs font-semibold text-muted">{t('icebreakers')}</p>
           <div className="space-y-2">
             {ICEBREAKERS.slice(0, 3).map((ib, idx) => (
               <button
                 key={idx}
                 onClick={() => start(ib)}
-                className="w-full rounded-xl bg-white/5 px-3 py-2.5 text-start text-sm ring-1 ring-white/10 hover:bg-white/10"
+                className="w-full rounded-xl bg-ivory/5 px-3 py-2.5 text-start text-sm ring-1 ring-ivory/10 hover:bg-ivory/10"
               >
                 {l(ib)}
               </button>
@@ -62,13 +62,13 @@ export function ProfileSheet({ profile, onClose }: { profile: Profile | null; on
           </div>
           <button
             onClick={() => start()}
-            className="mt-4 w-full rounded-xl btn-neon py-3 font-bold text-white"
+            className="mt-4 w-full rounded-xl btn-neon py-3 font-bold text-ivory"
           >
             💬 {t('sayHi')}
           </button>
         </>
       ) : (
-        <button disabled className="mt-5 w-full rounded-xl bg-white/5 py-3 text-sm text-slate-500">
+        <button disabled className="mt-5 w-full rounded-xl bg-ivory/5 py-3 text-sm text-muted-dim">
           🔒 {t('sayHi')}
         </button>
       )}

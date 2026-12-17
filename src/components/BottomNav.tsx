@@ -44,7 +44,7 @@ export function BottomNav() {
   const badges: Partial<Record<Tab, number>> = { chats: unreadTotal, perks: activePasses };
 
   return (
-    <nav className="sticky bottom-0 z-30 border-t border-[rgba(148,118,255,0.35)] bg-[rgba(18,22,46,0.92)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+    <nav className="sticky bottom-0 z-30 border-t border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
       <ul className="grid grid-cols-4">
         {TABS.map(({ id, label }) => {
           const active = tab === id;
@@ -54,14 +54,14 @@ export function BottomNav() {
               <button
                 onClick={() => setTab(id)}
                 className={`relative flex w-full flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition ${
-                  active ? 'text-white' : 'text-muted hover:text-slate-200'
+                  active ? 'text-ivory' : 'text-muted hover:text-ivory-dim'
                 }`}
               >
                 {/* Active tab: purple → pink gradient pill with neon glow */}
                 <span className={`grid h-8 w-14 place-items-center rounded-full transition ${active ? 'btn-neon' : ''}`}>{icons[id]}</span>
                 {t(label)}
                 {badge > 0 && (
-                  <span className="absolute top-1 start-[calc(50%+10px)] min-w-4 rounded-full bg-glow-cyan px-1 text-[10px] font-bold leading-4 text-night-950 ring-2 ring-[#12162e]">
+                  <span className="absolute top-1 start-[calc(50%+10px)] min-w-4 rounded-full bg-gold px-1 text-[10px] font-bold leading-4 text-ink-950 ring-2 ring-[#14141C]">
                     {badge}
                   </span>
                 )}

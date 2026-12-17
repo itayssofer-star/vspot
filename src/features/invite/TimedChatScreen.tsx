@@ -51,11 +51,11 @@ export function TimedChatScreen() {
   };
 
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-night-900 animate-fade-in">
+    <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-ink-900 animate-fade-in">
       {/* Header */}
-      <div className="border-b border-[rgba(148,118,255,0.35)] bg-[rgba(18,22,46,0.92)] px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="border-b border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
-          <button onClick={closeTimedChat} className="grid size-9 place-items-center rounded-full hover:bg-white/10" aria-label={t('leave')}>
+          <button onClick={closeTimedChat} className="grid size-9 place-items-center rounded-full hover:bg-ivory/10" aria-label={t('leave')}>
             <svg viewBox="0 0 24 24" className={`size-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2}>
               <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -63,8 +63,8 @@ export function TimedChatScreen() {
           <Avatar profile={profile} size="sm" online />
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight">{l(profile.name)}</p>
-            <p className="truncate text-xs text-slate-400">
-              {isTyping ? <span className="text-glow-pink">{t('typing')}</span> : <>{dt.emoji} {l(dt.name)}</>}
+            <p className="truncate text-xs text-muted">
+              {isTyping ? <span className="text-pink">{t('typing')}</span> : <>{dt.emoji} {l(dt.name)}</>}
             </p>
           </div>
 
@@ -73,9 +73,9 @@ export function TimedChatScreen() {
             className={`flex flex-col items-center rounded-2xl px-3 py-1 ring-1 ${
               chatting
                 ? lastMinute
-                  ? 'bg-rose-500/15 text-rose-300 ring-rose-500/50 animate-pulse'
-                  : 'bg-glow-gold/10 text-glow-gold ring-glow-gold/40'
-                : 'bg-white/5 text-slate-400 ring-white/10'
+                  ? 'bg-danger/15 text-danger-soft ring-danger/50 animate-pulse'
+                  : 'bg-gold/10 text-gold ring-gold/40'
+                : 'bg-ivory/5 text-muted ring-ivory/10'
             }`}
           >
             <span className="font-mono text-xl font-bold tabular-nums leading-tight" dir="ltr">
@@ -87,15 +87,15 @@ export function TimedChatScreen() {
 
         {chatting && (
           <div className="mt-3 flex items-center gap-2">
-            <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-ivory/10">
               <div
-                className={`h-full rounded-full transition-[width] duration-300 ${lastMinute ? 'bg-rose-400' : 'bg-linear-to-r from-glow-gold to-glow-pink'}`}
+                className={`h-full rounded-full transition-[width] duration-300 ${lastMinute ? 'bg-danger-soft' : 'bg-linear-to-r from-gold to-pink'}`}
                 style={{ width: `${progress * 100}%` }}
               />
             </div>
             <button
               onClick={endTimerNow}
-              className="shrink-0 rounded-full border border-dashed border-glow-violet/60 px-2.5 py-1 text-[11px] font-semibold text-glow-violet"
+              className="shrink-0 rounded-full border border-dashed border-gold/60 px-2.5 py-1 text-[11px] font-semibold text-gold"
             >
               ⏩ {t('simulateEnd')}
             </button>
@@ -105,7 +105,7 @@ export function TimedChatScreen() {
 
       {/* Messages */}
       <div className="flex-1 space-y-2 overflow-y-auto px-3 py-4">
-        <p className="mx-auto w-fit rounded-full bg-white/5 px-3 py-1 text-center text-[11px] text-slate-400">
+        <p className="mx-auto w-fit rounded-full bg-ivory/5 px-3 py-1 text-center text-[11px] text-muted">
           ⏱ {t('timedChat')} · {dt.emoji} {l(dt.short)}
         </p>
         {messages.map((m) => (
@@ -113,33 +113,33 @@ export function TimedChatScreen() {
         ))}
         {isTyping && (
           <div className="flex">
-            <div className="flex gap-1 rounded-2xl rounded-es-sm bg-night-700 px-4 py-3">
+            <div className="flex gap-1 rounded-2xl rounded-es-sm bg-ink-700 px-4 py-3">
               {[0, 1, 2].map((i) => (
-                <span key={i} className="size-1.5 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${i * 0.15}s` }} />
+                <span key={i} className="size-1.5 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${i * 0.15}s` }} />
               ))}
             </div>
           </div>
         )}
         {timedChat.phase === 'decision' && (
-          <p className="py-2 text-center text-xs text-slate-400">⌛ {t('waitingDecision')}</p>
+          <p className="py-2 text-center text-xs text-muted">⌛ {t('waitingDecision')}</p>
         )}
         <div ref={endRef} />
       </div>
 
       {/* Composer */}
-      <form onSubmit={submit} className="flex gap-2 border-t border-white/5 bg-night-900 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <form onSubmit={submit} className="flex gap-2 border-t border-ivory/5 bg-ink-900 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           disabled={!canType}
           placeholder={canType ? t('typeMessage') : t('timeUp')}
           dir="auto"
-          className="min-w-0 flex-1 rounded-full glass-card px-4 py-2.5 text-sm outline-none placeholder:text-slate-500 focus:border-glow-pink focus:ring-2 focus:ring-glow-pink/60 disabled:opacity-50"
+          className="min-w-0 flex-1 rounded-full glass-card px-4 py-2.5 text-sm outline-none placeholder:text-muted-dim focus:border-pink focus:ring-2 focus:ring-pink/60 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!canType || !draft.trim()}
-          className="rounded-full btn-neon px-4 text-sm font-bold text-white disabled:opacity-40"
+          className="rounded-full btn-neon px-4 text-sm font-bold text-ivory disabled:opacity-40"
         >
           {t('send')}
         </button>

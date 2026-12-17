@@ -50,6 +50,10 @@ export interface Venue {
   rating: number;
   distanceKm: number;
   hours: string;
+  /** Unsplash photo id (the "1234567890-abcdef" part of images.unsplash.com/photo-…). */
+  photo: string;
+  /** Pinned to the top of Date Perks as the hero card. */
+  featured?: boolean;
 }
 
 export interface Message {

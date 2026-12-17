@@ -53,13 +53,13 @@ export function FilterBar({ filters, onChange, countFor }: Props) {
       <BottomSheet open={open} onClose={() => setOpen(false)} title={t('filters')}>
         <div className="space-y-5">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-slate-300">{t('show')}</legend>
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-night-950/60 p-1">
+            <legend className="mb-2 text-sm font-medium text-ivory-soft">{t('show')}</legend>
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-ink-950/60 p-1">
               {(['everyone', 'women', 'men'] as const).map((s) => (
                 <button
                   key={s}
                   onClick={() => setDraft({ ...draft, show: s })}
-                  className={`rounded-lg py-2 text-sm ${draft.show === s ? 'btn-neon font-semibold' : 'text-slate-300'}`}
+                  className={`rounded-lg py-2 text-sm ${draft.show === s ? 'btn-neon font-semibold' : 'text-ivory-soft'}`}
                 >
                   {t(s)}
                 </button>
@@ -68,9 +68,9 @@ export function FilterBar({ filters, onChange, countFor }: Props) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 flex w-full justify-between text-sm font-medium text-slate-300">
+            <legend className="mb-2 flex w-full justify-between text-sm font-medium text-ivory-soft">
               <span>{t('age')}</span>
-              <span className="tabular-nums text-white">
+              <span className="tabular-nums text-ivory">
                 {draft.ageMin}–{draft.ageMax}
               </span>
             </legend>
@@ -78,32 +78,32 @@ export function FilterBar({ filters, onChange, countFor }: Props) {
               <input
                 type="range" min={18} max={60} value={draft.ageMin}
                 onChange={(e) => setDraft({ ...draft, ageMin: Math.min(Number(e.target.value), draft.ageMax) })}
-                className="w-full accent-glow-pink"
+                className="w-full accent-pink"
               />
               <input
                 type="range" min={18} max={60} value={draft.ageMax}
                 onChange={(e) => setDraft({ ...draft, ageMax: Math.max(Number(e.target.value), draft.ageMin) })}
-                className="w-full accent-glow-pink"
+                className="w-full accent-pink"
               />
             </div>
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 flex w-full justify-between text-sm font-medium text-slate-300">
+            <legend className="mb-2 flex w-full justify-between text-sm font-medium text-ivory-soft">
               <span>{t('distance')}</span>
-              <span className="text-white">{t('upToKm', { km: draft.maxKm })}</span>
+              <span className="text-ivory">{t('upToKm', { km: draft.maxKm })}</span>
             </legend>
             <input
               type="range" min={0.5} max={10} step={0.5} value={draft.maxKm}
               onChange={(e) => setDraft({ ...draft, maxKm: Number(e.target.value) })}
-              className="w-full accent-glow-pink"
+              className="w-full accent-pink"
             />
           </fieldset>
 
           <div className="flex gap-2 pt-1">
             <button
               onClick={() => setDraft({ ...DEFAULT_FILTERS, intents: draft.intents })}
-              className="rounded-xl px-4 py-3 text-sm font-medium text-slate-300 ring-1 ring-white/10"
+              className="rounded-xl px-4 py-3 text-sm font-medium text-ivory-soft ring-1 ring-ivory/10"
             >
               {t('reset')}
             </button>
@@ -112,7 +112,7 @@ export function FilterBar({ filters, onChange, countFor }: Props) {
                 onChange(draft);
                 setOpen(false);
               }}
-              className="flex-1 rounded-xl btn-neon py-3 text-sm font-bold text-white"
+              className="flex-1 rounded-xl btn-neon py-3 text-sm font-bold text-ivory"
             >
               {t('apply', { count: countFor(draft) })}
             </button>

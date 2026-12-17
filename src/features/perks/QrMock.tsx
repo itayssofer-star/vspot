@@ -16,16 +16,16 @@ export function QrMock({ value, size = 168 }: { value: string; size?: number }) 
 
   const finder = (x: number, y: number) => (
     <g key={`${x}-${y}`}>
-      <rect x={x} y={y} width={7} height={7} fill="#090b18" />
+      <rect x={x} y={y} width={7} height={7} fill="#0A0A0F" />
       <rect x={x + 1} y={y + 1} width={5} height={5} fill="#fff" />
-      <rect x={x + 2} y={y + 2} width={3} height={3} fill="#090b18" />
+      <rect x={x + 2} y={y + 2} width={3} height={3} fill="#0A0A0F" />
     </g>
   );
 
   return (
-    <svg width={size} height={size} viewBox={`-1 -1 ${n + 2} ${n + 2}`} className="rounded-xl bg-white" shapeRendering="crispEdges" aria-label="QR">
+    <svg width={size} height={size} viewBox={`-1 -1 ${n + 2} ${n + 2}`} className="rounded-xl bg-ivory" shapeRendering="crispEdges" aria-label="QR">
       {cells.map(([x, y]) => (
-        <rect key={`${x}:${y}`} x={x} y={y} width={1} height={1} fill="#090b18" />
+        <rect key={`${x}:${y}`} x={x} y={y} width={1} height={1} fill="#0A0A0F" />
       ))}
       {finder(0, 0)}
       {finder(n - 7, 0)}

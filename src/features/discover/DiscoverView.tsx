@@ -59,7 +59,7 @@ export function DiscoverView() {
         <div>
           <h2 className="mb-2 font-bold">
             {selectedSpot ? t('atSpot', { spot: l(selectedSpot.name) }) : t('nearby')}
-            <span className="ms-2 text-sm font-normal text-slate-500">({visible.length})</span>
+            <span className="ms-2 text-sm font-normal text-muted-dim">({visible.length})</span>
           </h2>
           <FilterBar
             filters={filters}
@@ -69,7 +69,7 @@ export function DiscoverView() {
         </div>
 
         {visible.length === 0 ? (
-          <p className="rounded-2xl glass-card p-6 text-center text-sm text-slate-400">{t('noMatches')}</p>
+          <p className="rounded-2xl glass-card p-6 text-center text-sm text-muted">{t('noMatches')}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {visible.map((p) => (

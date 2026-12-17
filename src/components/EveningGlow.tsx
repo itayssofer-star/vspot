@@ -9,19 +9,19 @@ export function EveningGlow({ intensity = 1 }: { intensity?: number }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ opacity: intensity }} aria-hidden>
-      <div className="absolute -left-1/4 -top-1/4 size-[80%] rounded-full bg-glow-violet/40 blur-[90px] animate-drift" />
+      <div className="absolute -left-1/4 -top-1/4 size-[70%] rounded-full bg-gold/12 blur-[110px] animate-drift" />
       <div
-        className="absolute -right-1/4 top-1/4 size-[70%] rounded-full bg-glow-pink/35 blur-[90px] animate-drift"
+        className="absolute -right-1/4 top-1/4 size-[70%] rounded-full bg-pink/22 blur-[110px] animate-drift"
         style={{ animationDelay: '-3s' }}
       />
       <div
-        className="absolute -bottom-1/4 left-1/5 size-[70%] rounded-full bg-glow-gold/25 blur-[100px] animate-drift"
+        className="absolute -bottom-1/4 left-1/5 size-[60%] rounded-full bg-gold/8 blur-[120px] animate-drift"
         style={{ animationDelay: '-6s' }}
       />
       {specks.map((s, i) => (
         <span
           key={i}
-          className="absolute rounded-full bg-white animate-twinkle"
+          className="absolute rounded-full bg-ivory animate-twinkle"
           style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }}
         />
       ))}

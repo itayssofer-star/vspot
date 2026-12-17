@@ -23,19 +23,19 @@ export function DateSummary({ profile, seconds, onReplay, onBack, onContinue }: 
           <Avatar profile={profile} size="lg" />
         </div>
         <h2 className="mt-3 text-2xl font-extrabold">{t('dateEnded')}</h2>
-        <p className="mt-1 font-mono text-sm text-slate-400" dir="ltr">
+        <p className="mt-1 font-mono text-sm text-muted" dir="ltr">
           ⏱ {formatMmSs(seconds * 1000)}
         </p>
-        <p className="mt-4 text-slate-200">{t('keepTalking', { name })}</p>
+        <p className="mt-4 text-ivory-dim">{t('keepTalking', { name })}</p>
 
         <div className="mt-5 space-y-2.5">
-          <button onClick={onContinue} className="w-full rounded-2xl btn-neon py-3.5 font-bold text-white">
+          <button onClick={onContinue} className="w-full rounded-2xl btn-neon py-3.5 font-bold text-ivory">
             💬 {t('continueToMessages')}
           </button>
-          <button onClick={onBack} className="w-full rounded-2xl bg-white/5 py-3 font-semibold ring-1 ring-white/15">
+          <button onClick={onBack} className="w-full rounded-2xl bg-ivory/5 py-3 font-semibold ring-1 ring-ivory/15">
             {t('backToDates')}
           </button>
-          <button onClick={onReplay} className="w-full py-1.5 text-sm text-slate-400 hover:text-white">
+          <button onClick={onReplay} className="w-full py-1.5 text-sm text-muted hover:text-ivory">
             ↺ {t('replay')}
           </button>
         </div>

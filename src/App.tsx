@@ -11,7 +11,7 @@ import { PerksView } from './features/perks/PerksView';
 import { IncomingInviteScreen } from './features/invite/IncomingInviteScreen';
 import { TimedChatScreen } from './features/invite/TimedChatScreen';
 
-const shell = 'mx-auto flex h-dvh w-full max-w-md flex-col shadow-2xl ring-1 ring-[rgba(148,118,255,0.2)]';
+const shell = 'mx-auto flex h-dvh w-full max-w-md flex-col shadow-2xl ring-1 ring-[rgba(245,197,66,0.12)]';
 
 export default function App() {
   const { tab, activeChatId } = useApp();

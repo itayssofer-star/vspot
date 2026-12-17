@@ -17,9 +17,8 @@ export function LogoIcon({ size = 32, animated = true }: { size?: number; animat
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0 overflow-visible">
       <defs>
         <linearGradient id={grad} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fde68a" />
-          <stop offset="0.55" stopColor="#ec4899" />
-          <stop offset="1" stopColor="#8b5cf6" />
+          <stop offset="0" stopColor="#F5C542" />
+          <stop offset="1" stopColor="#FF2E93" />
         </linearGradient>
         <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="1.4" result="blur" />
@@ -44,7 +43,7 @@ export function Logo({ size = 30 }: { size?: number }) {
       <LogoIcon size={size} />
       <span className="text-xl font-extrabold tracking-tight">
         <span className="text-glow">Vibe</span>
-        <span className="text-white">Spot</span>
+        <span className="text-ivory">Spot</span>
       </span>
     </div>
   );

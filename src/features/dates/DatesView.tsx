@@ -44,7 +44,7 @@ export function DatesView() {
           </div>
           <button
             onClick={() => invite(ONLINE.find((p) => p.id === DEMO_PROFILE_ID) ?? ONLINE[0])}
-            className="shrink-0 rounded-full border border-[rgba(148,118,255,0.45)] bg-[rgba(18,22,46,0.8)] px-3 py-1.5 text-xs font-bold text-glow-cyan"
+            className="shrink-0 rounded-full border border-[rgba(245,197,66,0.27)] bg-[rgba(20,20,28,0.8)] px-3 py-1.5 text-xs font-bold text-gold"
           >
             ⚡ {t('quickDemo')}
           </button>
@@ -55,10 +55,10 @@ export function DatesView() {
 
         {/* Compact online avatars */}
         <section className="glass-card rounded-2xl px-3 pb-2 pt-3">
-          <h2 className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold text-slate-300">
+          <h2 className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold text-ivory-soft">
             <span className="relative flex size-2">
-              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping-slow" />
-              <span className="relative size-2 rounded-full bg-emerald-400" />
+              <span className="absolute inset-0 rounded-full bg-gold animate-ping-slow" />
+              <span className="relative size-2 rounded-full bg-gold" />
             </span>
             {t('onlineNow')} ({ONLINE.length})
           </h2>
@@ -75,18 +75,18 @@ export function DatesView() {
                   }`}
                 >
                   <span
-                    className={`relative rounded-full p-[2px] transition ${isSel ? 'neon-gradient -translate-y-1 shadow-[0_0_16px_rgba(236,72,153,0.6)]' : 'bg-transparent group-hover:bg-[rgba(148,118,255,0.4)]'}`}
+                    className={`relative rounded-full p-[2px] transition ${isSel ? 'neon-gradient -translate-y-1 shadow-[0_0_16px_rgba(255,46,147,0.6)]' : 'bg-transparent group-hover:bg-[rgba(245,197,66,0.24)]'}`}
                   >
-                    <span className="block rounded-full bg-night-900 p-[2px]">
+                    <span className="block rounded-full bg-ink-900 p-[2px]">
                       <Avatar profile={p} size="sm" />
                     </span>
                     {isSel && (
-                      <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-glow-pink text-[9px] font-black text-white ring-2 ring-[#12162e] animate-pop">
+                      <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-pink text-[9px] font-black text-ivory ring-2 ring-[#14141C] animate-pop">
                         ✓
                       </span>
                     )}
                   </span>
-                  <span className={`w-full truncate text-center text-[11px] ${isSel ? 'font-bold text-white' : 'text-slate-400'}`}>{l(p.name)}</span>
+                  <span className={`w-full truncate text-center text-[11px] ${isSel ? 'font-bold text-ivory' : 'text-muted'}`}>{l(p.name)}</span>
                 </button>
               );
             })}
@@ -95,7 +95,7 @@ export function DatesView() {
 
         {/* 9 compact background tiles */}
         <section>
-          <h2 className="mb-2 text-xs font-semibold text-slate-300">{t('dateBackground')}</h2>
+          <h2 className="mb-2 text-xs font-semibold text-ivory-soft">{t('dateBackground')}</h2>
           <ScenePicker value={scene} onChange={setScene} />
         </section>
 

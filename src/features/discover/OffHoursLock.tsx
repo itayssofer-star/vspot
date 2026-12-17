@@ -10,13 +10,13 @@ export function OffHoursLock() {
   const { evening, setTab } = useApp();
 
   return (
-    <div className="absolute inset-0 z-10 flex items-start justify-center bg-night-950/60 px-6 pt-16 backdrop-blur-[6px]">
+    <div className="absolute inset-0 z-10 flex items-start justify-center bg-ink-950/60 px-6 pt-16 backdrop-blur-[6px]">
       <div className="w-full max-w-sm animate-fade-up rounded-3xl glass-card p-6 text-center shadow-2xl">
-        <div className="mx-auto mb-3 grid size-16 place-items-center rounded-full bg-night-700">
+        <div className="mx-auto mb-3 grid size-16 place-items-center rounded-full bg-ink-700">
           <LogoIcon size={36} animated={false} />
         </div>
         <h2 className="text-xl font-bold">{t('lockedTitle', { start: START_LABEL })}</h2>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-muted">
           {t('lockedBody', { left: formatDuration(t, evening.minutesUntilOpen) })}
         </p>
         <button
@@ -25,7 +25,7 @@ export function OffHoursLock() {
         >
           {t('lockedCta')}
         </button>
-        <p className="mt-3 text-[11px] text-slate-500">{t('demoHint')}</p>
+        <p className="mt-3 text-[11px] text-muted-dim">{t('demoHint')}</p>
       </div>
     </div>
   );

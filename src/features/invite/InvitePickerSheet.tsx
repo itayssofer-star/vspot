@@ -38,7 +38,7 @@ export function InvitePickerSheet({ profileId, onClose }: { profileId: string | 
           <p className="font-bold">
             {name}, {profile.age}
           </p>
-          <p className="truncate text-xs text-slate-400">
+          <p className="truncate text-xs text-muted">
             {spot?.emoji} {spot && l(spot.name)} · {l(profile.bio)}
           </p>
         </div>
@@ -55,13 +55,13 @@ export function InvitePickerSheet({ profileId, onClose }: { profileId: string | 
                   key={d.id}
                   onClick={() => setPicked(d.id)}
                   className={`overflow-hidden rounded-2xl text-start ring-2 transition ${
-                    active ? 'scale-[1.02] ring-glow-pink' : 'ring-transparent opacity-80 hover:opacity-100'
+                    active ? 'scale-[1.02] ring-pink' : 'ring-transparent opacity-80 hover:opacity-100'
                   }`}
                 >
                   <DateThumb type={d} className="aspect-[16/10]" />
-                  <div className="bg-night-700 px-3 py-2">
+                  <div className="bg-ink-700 px-3 py-2">
                     <p className="text-sm font-bold">{l(d.short)}</p>
-                    <p className="truncate text-[11px] text-slate-400">{l(d.desc)}</p>
+                    <p className="truncate text-[11px] text-muted">{l(d.desc)}</p>
                   </div>
                 </button>
               );
@@ -72,7 +72,7 @@ export function InvitePickerSheet({ profileId, onClose }: { profileId: string | 
               sendInvite(profile.id, picked);
               setReinvite(false);
             }}
-            className="mt-5 w-full rounded-xl btn-neon py-3 font-bold text-white"
+            className="mt-5 w-full rounded-xl btn-neon py-3 font-bold text-ivory"
           >
             {dateTypeById(picked).emoji} {t('sendInvite')}
           </button>
@@ -118,18 +118,18 @@ function InviteState(props: {
         <DateThumb type={dt} className="aspect-square rounded-3xl" />
         <InviteStatusBadge status={props.status} className="absolute -end-2 -top-2 size-8! text-sm!" />
       </div>
-      <p className="mt-3 text-sm text-slate-400">{l(dt.name)}</p>
+      <p className="mt-3 text-sm text-muted">{l(dt.name)}</p>
 
       {props.status === 'sent' && (
         <>
           <h3 className="mt-1 text-xl font-bold">{t('inviteSent')}</h3>
-          <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-sky-300">
-            <span className="size-1.5 animate-pulse rounded-full bg-sky-300" />
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-gold">
+            <span className="size-1.5 animate-pulse rounded-full bg-gold" />
             {t('inviteSentBody', { name: props.name })}
           </p>
           <button
             onClick={props.onPreview}
-            className="mt-5 w-full rounded-xl border border-dashed border-glow-violet/60 bg-white/5 py-3 text-sm font-semibold hover:bg-white/10"
+            className="mt-5 w-full rounded-xl border border-dashed border-gold/60 bg-ivory/5 py-3 text-sm font-semibold hover:bg-ivory/10"
           >
             👀 {t('previewTheirSide')}
           </button>
@@ -138,9 +138,9 @@ function InviteState(props: {
 
       {props.status === 'accepted' && (
         <>
-          <h3 className="mt-1 text-xl font-bold text-emerald-300">{t('status_accepted')} ✓</h3>
+          <h3 className="mt-1 text-xl font-bold text-gold">{t('status_accepted')} ✓</h3>
           {props.onOpenChat && (
-            <button onClick={props.onOpenChat} className="mt-5 w-full rounded-xl bg-emerald-500 py-3 font-bold text-night-950">
+            <button onClick={props.onOpenChat} className="mt-5 w-full rounded-xl bg-gold py-3 font-bold text-ink-950">
               ⏱ {t('openTimedChat')}
             </button>
           )}
@@ -149,8 +149,8 @@ function InviteState(props: {
 
       {props.status === 'declined' && (
         <>
-          <h3 className="mt-1 text-xl font-bold text-rose-400">{t('status_declined')}</h3>
-          <p className="mt-1 text-sm text-slate-400">{t('inviteDeclinedNote', { name: props.name })}</p>
+          <h3 className="mt-1 text-xl font-bold text-danger-soft">{t('status_declined')}</h3>
+          <p className="mt-1 text-sm text-muted">{t('inviteDeclinedNote', { name: props.name })}</p>
           <button onClick={props.onReinvite} className="mt-5 w-full rounded-xl btn-neon py-3 font-bold">
             {t('sendInvite')}
           </button>

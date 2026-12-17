@@ -16,7 +16,7 @@ export const SCENE_ACCENT: Record<VideoSceneId, string> = {
   forest: 'rgba(132, 204, 22, 0.24)',
   city: 'rgba(253, 186, 116, 0.3)',
   lounge: 'rgba(250, 204, 21, 0.3)',
-  night: 'rgba(168, 85, 247, 0.34)',
+  night: 'rgba(255, 46, 147, 0.3)',
   travel: 'rgba(186, 230, 253, 0.3)',
 };
 
@@ -44,11 +44,11 @@ const FALLBACK: Record<VideoSceneId, string> = {
   cafe: 'radial-gradient(ellipse at 70% 15%, #a1622a 0%, transparent 55%), linear-gradient(180deg, #3a2012, #140a05)',
   beach: 'radial-gradient(circle at 50% 58%, #fde68a 0%, #fb923c 18%, transparent 45%), linear-gradient(180deg, #4c1d95, #db2777 45%, #1e3a8a 70%, #78350f)',
   horses: 'radial-gradient(circle at 70% 60%, #fde68a 0%, transparent 35%), linear-gradient(180deg, #312e81, #f97316 55%, #14532d 75%, #052e16)',
-  sunset: 'radial-gradient(circle at 50% 45%, #fde68a 0%, #f97316 15%, transparent 45%), linear-gradient(180deg, #7c2d12, #ea580c 40%, #1e1b4b 75%, #0b0e20)',
+  sunset: 'radial-gradient(circle at 50% 45%, #fde68a 0%, #f97316 15%, transparent 45%), linear-gradient(180deg, #7c2d12, #ea580c 40%, #1e1b4b 75%, #0A0A0F)',
   forest: 'radial-gradient(ellipse at 60% 20%, #d9f99d 0%, transparent 40%), linear-gradient(180deg, #365314, #14532d 50%, #052e16)',
   city: 'radial-gradient(circle at 55% 40%, #fde68a 0%, transparent 35%), linear-gradient(180deg, #fdba74, #7c2d12 45%, #1c1917 80%)',
   lounge: 'radial-gradient(ellipse at 50% 20%, #fbbf24 0%, transparent 45%), linear-gradient(180deg, #292524, #1c1917 60%, #0c0a09)',
-  night: 'radial-gradient(ellipse at 50% 90%, #f97316 0%, transparent 35%), linear-gradient(180deg, #1e1b4b, #581c87 55%, #0b0e20)',
+  night: 'radial-gradient(ellipse at 50% 90%, #f97316 0%, transparent 35%), linear-gradient(180deg, #1e1b4b, #581c87 55%, #0A0A0F)',
   travel: 'radial-gradient(circle at 75% 40%, #fff7ed 0%, transparent 35%), linear-gradient(180deg, #93c5fd, #c4b5fd 50%, #1e3a8a)',
 };
 
@@ -70,7 +70,7 @@ interface Props {
 /** Photographic "virtual background" with fallback gradient, ambient darkening, vignette and grain. */
 export function SceneBackground({ scene, variant = 'wide', blur = 0, dim = 0.35, animated = false }: Props) {
   return (
-    <div className="absolute inset-0 overflow-hidden bg-night-950" aria-hidden>
+    <div className="absolute inset-0 overflow-hidden bg-ink-950" aria-hidden>
       <div key={`${scene}-${variant}`} className="absolute inset-0 animate-fade-in">
         <div
           className={`absolute -inset-[4%] bg-cover bg-center ${animated ? 'animate-kenburns' : ''}`}
@@ -83,7 +83,7 @@ export function SceneBackground({ scene, variant = 'wide', blur = 0, dim = 0.35,
       {/* Ambient darkening (stronger at the bottom, where captions and controls sit) */}
       <div
         className="absolute inset-0"
-        style={{ background: `linear-gradient(180deg, rgba(7,6,26,${dim * 0.6}) 0%, rgba(7,6,26,${dim}) 55%, rgba(7,6,26,${Math.min(1, dim + 0.25)}) 100%)` }}
+        style={{ background: `linear-gradient(180deg, rgba(10,10,15,${dim * 0.6}) 0%, rgba(10,10,15,${dim}) 55%, rgba(10,10,15,${Math.min(1, dim + 0.25)}) 100%)` }}
       />
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 85% 75% at 50% 45%, transparent 50%, rgba(0,0,0,0.55))' }} />
       <div className="absolute inset-0 opacity-[0.12] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />

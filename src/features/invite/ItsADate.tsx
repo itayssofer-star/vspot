@@ -17,11 +17,11 @@ export function ItsADate() {
   const dt = dateTypeById(timedChat.dateType);
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-night-950/95 px-8 text-center animate-fade-in">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-ink-950/95 px-8 text-center animate-fade-in">
       <EveningGlow />
       <DateThumb type={dt} className="relative size-32 rounded-3xl shadow-2xl animate-pop [&>span]:text-6xl" />
       <h2 className="relative mt-6 text-4xl font-extrabold text-glow">{t('itsADate')}</h2>
-      <p className="relative mt-2 text-slate-300">
+      <p className="relative mt-2 text-ivory-soft">
         {t('itsADateBody', { date: l(dt.name), name: profile ? l(profile.name) : '' })}
       </p>
       <div className="relative mt-8 w-full space-y-3">
@@ -34,7 +34,7 @@ export function ItsADate() {
         >
           🎟️ {t('findPerk')}
         </button>
-        <button onClick={() => decide('continue')} className="w-full rounded-2xl py-3 text-sm text-slate-300 ring-1 ring-white/15">
+        <button onClick={() => decide('continue')} className="w-full rounded-2xl py-3 text-sm text-ivory-soft ring-1 ring-ivory/15">
           {t('backToChat')}
         </button>
       </div>

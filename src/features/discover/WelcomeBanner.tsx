@@ -14,7 +14,7 @@ export function WelcomeBanner() {
     <section
       className={`relative overflow-hidden rounded-3xl p-4 ${
         live
-          ? 'border border-[rgba(148,118,255,0.35)] bg-linear-to-br from-glow-purple/35 via-glow-pink/20 to-glow-cyan/15 shadow-[0_8px_24px_rgba(168,85,247,0.25)]'
+          ? 'border border-[rgba(245,197,66,0.21)] bg-linear-to-br from-pink/35 via-pink/20 to-gold/15 shadow-[0_8px_24px_rgba(255,46,147,0.25)]'
           : 'glass-card'
       }`}
     >
@@ -25,7 +25,7 @@ export function WelcomeBanner() {
         <LogoIcon size={40} animated={live} />
         <div className="min-w-0">
           <h1 className="text-lg font-bold">{live ? t('bannerLiveTitle') : t('bannerOffTitle')}</h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-ivory-soft">
             {live
               ? t('bannerLiveBody', { count: PROFILES.length * 9 + 20, spots: SPOTS.length })
               : t('bannerOffBody', { start: START_LABEL })}

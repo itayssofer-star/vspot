@@ -23,14 +23,14 @@ export function PerkSuggestSheet({ open, nearSpotId, onClose, onPick }: Props) {
           <li key={v.id}>
             <button
               onClick={() => onPick(v.id)}
-              className="flex w-full items-center gap-3 rounded-xl bg-white/5 p-3 text-start ring-1 ring-white/10 hover:bg-white/10"
+              className="flex w-full items-center gap-3 rounded-xl bg-ivory/5 p-3 text-start ring-1 ring-ivory/10 hover:bg-ivory/10"
             >
               <span className="text-2xl">{v.emoji}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{l(v.name)}</span>
-                <span className="block truncate text-xs text-glow-gold">{l(v.perk)}</span>
+                <span className="block truncate text-xs text-gold">{l(v.perk)}</span>
               </span>
-              <span className="text-xs text-slate-500">{t('kmAway', { km: v.distanceKm })}</span>
+              <span className="text-xs text-muted-dim">{t('kmAway', { km: v.distanceKm })}</span>
             </button>
           </li>
         ))}
