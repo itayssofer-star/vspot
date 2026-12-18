@@ -7,11 +7,11 @@ import { OnboardingFlow } from './features/onboarding/OnboardingFlow';
 import { DiscoverView } from './features/discover/DiscoverView';
 import { ChatsView } from './features/chat/ChatsView';
 import { DatesView } from './features/dates/DatesView';
-import { PerksView } from './features/perks/PerksView';
+import { PlacesView } from './features/places/PlacesView';
 import { IncomingInviteScreen } from './features/invite/IncomingInviteScreen';
 import { TimedChatScreen } from './features/invite/TimedChatScreen';
 
-const shell = 'mx-auto flex h-dvh w-full max-w-md flex-col shadow-2xl ring-1 ring-[rgba(245,197,66,0.12)]';
+const shell = 'mx-auto flex h-dvh w-full max-w-md flex-col shadow-2xl ring-1 ring-[rgb(var(--c-line)/0.12)]';
 
 export default function App() {
   const { tab, activeChatId } = useApp();
@@ -34,7 +34,7 @@ export default function App() {
         {tab === 'discover' && <DiscoverView />}
         {tab === 'dates' && <DatesView />}
         {tab === 'chats' && <ChatsView />}
-        {tab === 'perks' && <PerksView />}
+        {tab === 'places' && <PlacesView />}
       </main>
       <BottomNav />
 

@@ -3,17 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0A0A0F" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#FF1493" />
+    <meta name="description" content="Vibespot — find your vibe, meet your spot." />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Vibespot" />
+
+    <!-- Open Graph / link previews (WhatsApp needs absolute URLs) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vibespot" />
+    <meta property="og:title" content="Vibespot" />
+    <meta property="og:description" content="Vibespot — find your vibe, meet your spot." />
+    <meta property="og:url" content="https://vspot-seven.vercel.app/" />
+    <meta property="og:image" content="https://vspot-seven.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vibespot logo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vibespot" />
+    <meta name="twitter:description" content="Vibespot — find your vibe, meet your spot." />
+    <meta name="twitter:image" content="https://vspot-seven.vercel.app/og-image.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <title>VibeSpot</title>
+    <title>Vibespot</title>
+    <link rel="preload" as="image" href="/icon-512x512.png" />
+    <style>
+      /* Launch splash: inline so it paints before any JS/CSS bundle loads */
+      html { background: #000; }
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 1000;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.10) 0%, rgba(0, 0, 0, 0) 45%), #000;
+        transition: opacity 0.6s ease, visibility 0.6s ease;
+      }
+      #boot-splash.is-leaving { opacity: 0; visibility: hidden; }
+      #boot-splash .logo {
+        width: min(56vw, 46vh, 300px); aspect-ratio: 1; border-radius: 50%;
+        animation: splash-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both, splash-glow 2s ease-in-out infinite;
+      }
+      #boot-splash img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+      @keyframes splash-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+      @keyframes splash-glow {
+        0%, 100% { box-shadow: 0 0 22px 2px rgba(255, 20, 147, 0.35), 0 0 70px 10px rgba(255, 20, 147, 0.12); }
+        50% { box-shadow: 0 0 36px 6px rgba(255, 20, 147, 0.6), 0 0 110px 26px rgba(255, 20, 147, 0.22); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash .logo { animation: none; box-shadow: 0 0 30px 4px rgba(255, 20, 147, 0.45); }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="img" aria-label="Vibespot">
+      <div class="logo"><img src="/icon-512x512.png" alt="" width="512" height="512" /></div>
+    </div>
+    <script>
+      // Fade the splash out once 2 s have passed since page load AND the app has rendered.
+      (function () {
+        var el = document.getElementById('boot-splash');
+        var timeUp = false, ready = false;
+        function hide() {
+          if (!timeUp || !ready || !el) return;
+          el.classList.add('is-leaving');
+          setTimeout(function () { el.remove(); el = null; }, 700);
+        }
+        setTimeout(function () { timeUp = true; hide(); }, Math.max(0, 2000 - performance.now()));
+        window.__appReady = function () { ready = true; hide(); };
+        // Safety net: never trap the user behind the splash
+        setTimeout(function () { ready = true; hide(); }, 8000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

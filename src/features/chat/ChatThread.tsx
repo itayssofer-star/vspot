@@ -40,7 +40,7 @@ export function ChatThread({ profileId }: { profileId: string }) {
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] px-3 py-2.5">
+      <div className="flex items-center gap-3 border-b border-[rgb(var(--c-line)/0.21)] bg-[rgb(var(--c-surface)/0.92)] px-3 py-2.5">
         <button onClick={closeChat} className="grid size-9 place-items-center rounded-full hover:bg-ivory/10" aria-label={t('back')}>
           <svg viewBox="0 0 24 24" className={`size-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2}>
             <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
@@ -93,7 +93,7 @@ export function ChatThread({ profileId }: { profileId: string }) {
       </div>
 
       {/* Composer */}
-      <div className="border-t border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] p-3">
+      <div className="border-t border-[rgb(var(--c-line)/0.21)] bg-[rgb(var(--c-surface)/0.92)] p-3">
         {canSend ? (
           <>
             <button

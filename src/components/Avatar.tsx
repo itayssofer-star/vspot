@@ -1,26 +1,59 @@
 import type { Profile } from '../types';
 import { useI18n } from '../i18n/I18nProvider';
 
-const sizes = { sm: 'size-10 text-base', md: 'size-12 text-lg', lg: 'size-20 text-3xl' };
+const sizes = { sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 text-xl', match: 'size-[66px] text-2xl', lg: 'size-20 text-3xl' };
+
+/**
+ * Squeeze the full 0–360 spectrum into the active theme's band (--av-h0 … +--av-span, set in index.css):
+ * luxury = hot pink → coral → gold, violet = indigo → violet → orchid.
+ * Every person keeps a distinct colour without leaving the palette. `shift` moves along the band (0–1).
+ */
+export function themedHue(hue: number, shift = 0) {
+  const f = Math.min(1, ((hue % 360) / 360) + shift).toFixed(3);
+  return `calc(var(--av-h0) + ${f} * var(--av-span))`;
+}
 
 export function avatarGradient(hue: number) {
-  // Squeeze the full 0–360 spectrum into the theme band: hot pink (330°) → coral → gold (45°),
-  // so every person keeps a distinct color without leaving the pink/gold palette.
-  const h = (330 + ((hue % 360) / 360) * 75) % 360;
+  const h = themedHue(hue);
   return `linear-gradient(135deg, hsl(${h} 82% 58%), hsl(${h} 70% 26%))`;
 }
 
-export function Avatar({ profile, size = 'md', online }: { profile: Profile; size?: keyof typeof sizes; online?: boolean }) {
+export function Avatar({
+  profile,
+  size = 'md',
+  online,
+  glow,
+}: {
+  profile: Profile;
+  size?: keyof typeof sizes;
+  online?: boolean;
+  /** Neon-pink ring with a soft glow (active matches). */
+  glow?: boolean;
+}) {
   const { l } = useI18n();
+  const ring = glow
+    ? 'ring-2 ring-pink shadow-[0_0_14px_rgb(var(--c-pink)/0.6)]'
+    : 'ring-2 ring-[rgb(var(--c-line)/0.27)] shadow-lg';
   return (
     <div className="relative shrink-0">
-      <div
-        className={`${sizes[size]} grid place-items-center rounded-full font-bold text-ivory shadow-lg ring-2 ring-[rgba(245,197,66,0.27)]`}
-        style={{ background: avatarGradient(profile.hue) }}
-      >
-        {l(profile.name).charAt(0)}
-      </div>
-      {online && <span className="absolute bottom-0 end-0 size-3 rounded-full bg-gold ring-2 ring-ink-800" />}
+      {profile.photo ? (
+        <img
+          src={profile.photo}
+          alt=""
+          loading="lazy"
+          className={`${sizes[size]} rounded-full object-cover ${ring}`}
+        />
+      ) : (
+        <div
+          className={`${sizes[size]} grid place-items-center rounded-full font-bold text-ivory ${ring}`}
+          style={{ background: avatarGradient(profile.hue) }}
+        >
+          {l(profile.name).charAt(0)}
+        </div>
+      )}
+      {online && (
+        <span className="absolute bottom-0 end-0 size-3 rounded-full bg-gold shadow-[0_0_8px_rgb(var(--c-pink)/0.9)] ring-2 ring-ink-900" />
+      )}
     </div>
   );
 }

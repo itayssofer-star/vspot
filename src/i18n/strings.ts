@@ -16,13 +16,13 @@ const en = {
   // Tabs
   tabDiscover: 'Spots',
   tabChats: 'Messages',
-  tabPerks: 'Date Perks',
+  tabPlaces: 'Date Places',
 
   // Banner
   bannerLiveTitle: 'Tonight in Tel Aviv',
   bannerLiveBody: '{count} people are out at {spots} spots right now',
   bannerOffTitle: 'VibeSpot is sleeping',
-  bannerOffBody: 'Spots open every evening {start}–00:00. See you tonight ✨',
+  bannerOffBody: 'Spots open every evening {start}–00:00. See you tonight.',
 
   // Discover
   allSpots: 'All spots',
@@ -50,7 +50,7 @@ const en = {
   icebreakers: 'Icebreakers',
   lockedTitle: 'Spots open at {start}',
   lockedBody: 'VibeSpot only runs in the evening so everyone is actually out and up for it. Opens in {left}.',
-  lockedCta: 'Browse date perks meanwhile',
+  lockedCta: 'Browse date places meanwhile',
 
   // Intents
   intent_drinks: 'Drinks',
@@ -120,6 +120,17 @@ const en = {
 
   // Onboarding: splash
   splashSub: 'Meet people who are actually out tonight.',
+  quickEntry: 'Quick entry • Date tonight',
+  perksWelcome: 'Welcome to VibeSpot',
+  perksOpenAt: 'Spots Open at 19:00',
+  perksOpenNow: 'Open now',
+  perksOpensIn: 'Opens in {left}',
+  perksTagline: 'Live Nightlife Dating',
+  hotspots: 'Hotspots',
+  seeAll: 'See all',
+  browsePerks: 'Browse date perks meanwhile',
+  exploreNightSpots: 'Explore night spots open at 19:00',
+  spotsFilling: 'Spots are already filling up, come in now',
   enter: "Let's go",
 
   // Onboarding: photo
@@ -154,7 +165,7 @@ const en = {
   status_declined: 'Declined',
   openTimedChat: 'Open the 15-min chat',
   demoTheirView: 'Demo · their screen',
-  incomingTitle: 'New date invite ✨',
+  incomingTitle: 'New date invite',
   incomingBody: '{name} invited you to:',
   accept: 'Yes, works for me',
   decline: 'Not this time',
@@ -173,8 +184,23 @@ const en = {
   waitingDecision: "The 15 minutes are up — waiting for their decision.",
   itsADate: "It's a date! 🎉",
   itsADateBody: '{date} with {name}, tonight.',
-  findPerk: 'Find a date perk nearby',
+  findPerk: 'Find a date place nearby',
   backToChat: 'Back to chat',
+
+  // Messages (live-night redesign)
+  activeMatches: 'Active Matches',
+  minLeft: '{m}m left',
+
+  // Date Places tab
+  placesTitle: 'Exclusive Nightlife Places',
+  placesSub: 'Handpicked Tel Aviv spots open at 19:00',
+  filterAll: 'All',
+  filterRooftops: 'Rooftops',
+  filterCocktail: 'Cocktail Lounges',
+  filterSecret: 'Secret Bars',
+  filterDinner: 'Dinner & Drinks',
+  couplesCheckingIn: '{n} couples checking in',
+  noPlaces: 'No places in this category tonight.',
 
   // Dates tab / video date
   tabDates: 'Dates',
@@ -234,12 +260,12 @@ const he: Record<StringKey, string> = {
 
   tabDiscover: 'מקומות',
   tabChats: 'הודעות',
-  tabPerks: 'הטבות דייט',
+  tabPlaces: 'מקומות יציאה',
 
   bannerLiveTitle: 'הערב בתל אביב',
   bannerLiveBody: '{count} אנשים בחוץ ב־{spots} מקומות עכשיו',
   bannerOffTitle: 'VibeSpot ישנה',
-  bannerOffBody: 'המקומות נפתחים כל ערב {start}–00:00. נתראה הערב ✨',
+  bannerOffBody: 'המקומות נפתחים כל ערב {start}–00:00. נתראה הערב.',
 
   allSpots: 'כל המקומות',
   peopleHere: '{count} כאן',
@@ -266,7 +292,7 @@ const he: Record<StringKey, string> = {
   icebreakers: 'פותחי שיחה',
   lockedTitle: 'המקומות נפתחים ב־{start}',
   lockedBody: 'VibeSpot פועלת רק בערב, כדי שכולם יהיו באמת בחוץ ופתוחים להכיר. נפתח בעוד {left}.',
-  lockedCta: 'בינתיים, הציצו בהטבות דייט',
+  lockedCta: 'בינתיים, הציצו במקומות יציאה',
 
   intent_drinks: 'משקה',
   intent_chat: 'שיחה טובה',
@@ -330,6 +356,17 @@ const he: Record<StringKey, string> = {
   cancel: 'ביטול',
 
   splashSub: 'להכיר אנשים שבאמת בחוץ הערב.',
+  quickEntry: 'כניסה מהירה • דייט להערב',
+  perksWelcome: 'ברוכים הבאים ל־VibeSpot',
+  perksOpenAt: 'המקומות נפתחים ב־19:00',
+  perksOpenNow: 'פתוח עכשיו',
+  perksOpensIn: 'נפתח בעוד {left}',
+  perksTagline: 'דייטים בחיי הלילה, בזמן אמת',
+  hotspots: 'המקומות החמים',
+  seeAll: 'הכל',
+  browsePerks: 'הטבות לדייט בינתיים',
+  exploreNightSpots: 'גלו מקומות לילה שנפתחים ב־19:00',
+  spotsFilling: 'המקומות כבר מלאים באנשים, נכנסים עכשיו',
   enter: 'יאללה, נכנסים',
 
   photoTitle: 'הוסיפו תמונה שלכם',
@@ -362,7 +399,7 @@ const he: Record<StringKey, string> = {
   status_declined: 'נדחה',
   openTimedChat: 'פתיחת הצ׳אט של 15 דק׳',
   demoTheirView: 'דמו · המסך של הצד השני',
-  incomingTitle: 'הזמנה חדשה לדייט ✨',
+  incomingTitle: 'הזמנה חדשה לדייט',
   incomingBody: '{name} הזמין/ה אותך ל:',
   accept: 'כן, מתאים',
   decline: 'לא הפעם',
@@ -380,8 +417,21 @@ const he: Record<StringKey, string> = {
   waitingDecision: '15 הדקות נגמרו — מחכים להחלטה של הצד השני.',
   itsADate: 'יש דייט! 🎉',
   itsADateBody: '{date} עם {name}, הערב.',
-  findPerk: 'מצאו הטבת דייט קרובה',
+  findPerk: 'מצאו מקום יציאה קרוב',
   backToChat: 'חזרה לצ׳אט',
+
+  activeMatches: 'התאמות פעילות',
+  minLeft: 'נותרו {m} דק׳',
+
+  placesTitle: 'מקומות לילה בלעדיים',
+  placesSub: 'המקומות הנבחרים של תל אביב, פתוחים מ־19:00',
+  filterAll: 'הכל',
+  filterRooftops: 'גגות',
+  filterCocktail: 'לאונג׳ קוקטיילים',
+  filterSecret: 'ברים סודיים',
+  filterDinner: 'ארוחה ודרינק',
+  couplesCheckingIn: '{n} זוגות עושים צ׳ק־אין',
+  noPlaces: 'אין מקומות בקטגוריה הזאת הערב.',
 
   tabDates: 'דייטים',
   datesTitle: 'דייטים בווידאו',

@@ -38,3 +38,6 @@ Video-date backgrounds in `public/scenes/` are photos from [Unsplash](https://un
 Each scene has two shots: `*-a.jpg` (remote participant) and `*-b.jpg` (self view).
 
 Change the evening start hour in `src/hooks/useEveningStatus.ts` (`ACTIVE_START_HOUR`).
+
+- `public/hero.jpg` (Tel Aviv skyline at night, welcome screen): Unsplash photo-1544971587-b842c27f8e14, Unsplash License.
+- `public/images/hotspots/*.jpg` (Date Perks cards): Unsplash photo-1770021601385-af0bf0136762, photo-1528605248644-14dd04022da1, photo-1662950267280-0cdf5f7139b4, photo-1517457373958-b7bdd4587205, Unsplash License.

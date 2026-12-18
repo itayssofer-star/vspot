@@ -19,17 +19,17 @@ export function SpotMap({ counts, selectedId, checkedInId, live, onSelect }: Pro
       <svg className="absolute inset-0 size-full" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden>
         <defs>
           <linearGradient id="sea" x1="0" x2="1">
-            <stop offset="0" stopColor="#1C1C27" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#1C1C27" stopOpacity="0.15" />
+            <stop offset="0" style={{ stopColor: 'var(--color-ink-700)' }} stopOpacity="0.55" />
+            <stop offset="1" style={{ stopColor: 'var(--color-ink-700)' }} stopOpacity="0.15" />
           </linearGradient>
           <radialGradient id="cityglow" cx="0.55" cy="0.5" r="0.6">
-            <stop offset="0" stopColor="#FF2E93" stopOpacity="0.12" />
-            <stop offset="1" stopColor="#FF2E93" stopOpacity="0" />
+            <stop offset="0" style={{ stopColor: 'var(--color-pink)' }} stopOpacity="0.12" />
+            <stop offset="1" style={{ stopColor: 'var(--color-pink)' }} stopOpacity="0" />
           </radialGradient>
         </defs>
         <rect width="100" height="75" fill="url(#cityglow)" />
         <path d="M0 0 H16 Q20 15 15 30 Q11 45 17 58 Q20 66 14 75 H0Z" fill="url(#sea)" />
-        <path d="M16 0 Q20 15 15 30 Q11 45 17 58 Q20 66 14 75" fill="none" stroke="#F5C542" strokeOpacity="0.35" strokeWidth="0.5" />
+        <path d="M16 0 Q20 15 15 30 Q11 45 17 58 Q20 66 14 75" fill="none" style={{ stroke: 'var(--color-gold)' }} strokeOpacity="0.35" strokeWidth="0.5" />
         <g stroke="#ffffff" strokeOpacity="0.07" strokeWidth="0.6" fill="none">
           <path d="M22 5 L90 12" />
           <path d="M20 22 L95 30" />
@@ -40,8 +40,8 @@ export function SpotMap({ counts, selectedId, checkedInId, live, onSelect }: Pro
           <path d="M72 0 L78 75" />
           <path d="M25 70 Q50 50 90 20" strokeOpacity="0.1" strokeWidth="1" />
         </g>
-        <ellipse cx="80" cy="25" rx="7" ry="4" fill="#F5C542" fillOpacity="0.08" />
-        <ellipse cx="45" cy="12" rx="5" ry="3" fill="#F5C542" fillOpacity="0.07" />
+        <ellipse cx="80" cy="25" rx="7" ry="4" style={{ fill: 'var(--color-gold)' }} fillOpacity="0.08" />
+        <ellipse cx="45" cy="12" rx="5" ry="3" style={{ fill: 'var(--color-gold)' }} fillOpacity="0.07" />
       </svg>
 
       {/* Pins */}

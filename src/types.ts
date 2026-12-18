@@ -72,6 +72,8 @@ export interface Conversation {
   profileId: string;
   messages: Message[];
   unread: number;
+  /** When this live-night chat window closes (epoch ms); shown as a "12m left" pill. */
+  expiresAt?: number;
 }
 
 export interface PerkPass {
@@ -83,7 +85,7 @@ export interface PerkPass {
   status: 'active' | 'used';
 }
 
-export type Tab = 'discover' | 'dates' | 'chats' | 'perks';
+export type Tab = 'discover' | 'dates' | 'chats' | 'places';
 
 export type VideoSceneId = 'cafe' | 'beach' | 'horses' | 'sunset' | 'forest' | 'city' | 'lounge' | 'night' | 'travel';
 

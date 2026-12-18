@@ -2,29 +2,30 @@
 
 @theme {
   --font-sans: "Heebo", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Frank Ruhl Libre", "Heebo", ui-serif, Georgia, serif;
+  --font-display: "Heebo", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* VibeSpot dark luxury palette.
-     Base #0A0A0F · Primary #FF2E93 (hot pink) · Accent #F5C542 (gold) */
-  --color-ink-950: #0a0a0f;
-  --color-ink-900: #0f0f16;
-  --color-ink-800: #14141c;
-  --color-ink-700: #1c1c27;
-  --color-ink-600: #262633;
+  /* Vibespot neon palette, matched to the logo: deep black + neon pink (#FF1493).
+     Base #0B0B0F · Primary #FF1493 · Accent #FF5CAD (light neon pink) */
+  --color-ink-950: #0b0b0f;
+  --color-ink-900: #101015;
+  --color-ink-800: #16161c;
+  --color-ink-700: #1e1e26;
+  --color-ink-600: #2a2a34;
 
-  --color-pink: #ff2e93;
-  --color-pink-deep: #c2146d;
-  --color-gold: #f5c542;
-  --color-gold-deep: #b8902a;
+  --color-pink: #ff1493;
+  --color-pink-deep: #c70f72;
+  /* "gold" is the secondary accent slot; in this palette it is a lighter neon pink */
+  --color-gold: #ff5cad;
+  --color-gold-deep: #d6157a;
 
-  /* Warm ivory text scale (replaces the old cool slate greys) */
-  --color-ivory: #f5f1e8;
-  --color-ivory-dim: #ddd7ca;
-  --color-ivory-soft: #bfb8aa;
-  --color-muted: #948e83;
-  --color-muted-dim: #7a756c;
+  /* Crisp white → neutral grey text scale */
+  --color-ivory: #ffffff;
+  --color-ivory-dim: #ececf1;
+  --color-ivory-soft: #b9b9c4;
+  --color-muted: #8f8f9c;
+  --color-muted-dim: #6f6f7c;
 
-  /* Status: gold = online / accepted; danger = declined / errors */
+  /* Status: gold (light pink) = online / accepted; danger = declined / errors */
   --color-danger: #ff4d5e;
   --color-danger-soft: #ff8a96;
 
@@ -117,36 +118,54 @@
   }
 }
 
+/* Colour channels ("R G B") for translucent values: rgb(var(--c-line) / 0.2).
+   One palette app-wide: black surfaces, neon-pink hairlines and glows. */
+:root {
+  --c-base: 11 11 15;
+  --c-surface: 22 22 28;
+  --c-pink: 255 20 147;
+  --c-pink-deep: 199 15 114;
+  --c-line: 255 20 147;
+  --c-shade: 60 0 30;
+  /* Faint pink wash in the lower corner of cards, as in the reference */
+  --glass-img: linear-gradient(160deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 20, 147, 0.07) 100%);
+  --btn-img: linear-gradient(90deg, #ff1493 0%, #ff3fa4 55%, #e0218a 100%);
+  --btn-fg: #fff;
+  /* Avatar hue band: 300° (magenta) → 350° (rose) */
+  --av-h0: 300;
+  --av-span: 50;
+}
+
 @layer base {
   html, body, #root { height: 100%; }
   body {
     @apply bg-ink-950 text-ivory antialiased;
-    background-color: #0a0a0f;
+    background-color: #0b0b0f;
     background-image:
-      radial-gradient(ellipse at 15% 0%, rgba(255, 46, 147, 0.10), transparent 50%),
-      radial-gradient(ellipse at 90% 100%, rgba(245, 197, 66, 0.07), transparent 50%);
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 20, 147, 0.10), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 0% 100%, rgba(255, 20, 147, 0.07), transparent 65%);
     background-attachment: fixed;
     -webkit-tap-highlight-color: transparent;
   }
   h1, h2 {
     font-family: var(--font-display);
-    letter-spacing: 0.01em;
+    letter-spacing: -0.01em;
   }
-  /* Scrollbars: hairline, dark, no arrow buttons, blend into #0A0A0F.
+  /* Scrollbars: hairline, dark, no arrow buttons, blend into #0B0B0F.
      Chrome ignores ::-webkit-scrollbar when scrollbar-width/-color are set,
      so the standard properties are only applied where webkit styling is unsupported (Firefox). */
   *::-webkit-scrollbar { width: 4px; height: 4px; background: transparent; }
   *::-webkit-scrollbar-track { background: transparent; }
-  *::-webkit-scrollbar-thumb { background: rgba(245, 241, 232, 0.08); border-radius: 999px; }
-  *::-webkit-scrollbar-thumb:hover { background: rgba(245, 197, 66, 0.4); }
+  *::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(255, 20, 147, 0.45); }
   *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
   *::-webkit-scrollbar-corner { background: transparent; }
   @supports not selector(::-webkit-scrollbar) {
-    * { scrollbar-width: thin; scrollbar-color: rgba(245, 241, 232, 0.08) transparent; }
+    * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.08) transparent; }
   }
-  html { background-color: #0a0a0f; color-scheme: dark; }
-  ::selection { background: rgba(255, 46, 147, 0.35); color: #f5f1e8; }
-  :focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+  html { background-color: #0b0b0f; color-scheme: dark; }
+  ::selection { background: rgb(var(--c-pink) / 0.35); color: var(--color-ivory); }
+  :focus-visible { outline: 2px solid var(--color-pink); outline-offset: 2px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
 }
@@ -156,42 +175,43 @@
   &::-webkit-scrollbar { display: none; }
 }
 
-/* Primary action: saturated magenta (pink → deep rose), crisp white text, tight glow */
+/* Primary action: neon-pink gradient pill, crisp white text, soft pink glow */
 @utility btn-neon {
-  background-image: linear-gradient(180deg, #ff2e93 0%, #c2146d 100%);
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(80, 0, 40, 0.45);
+  background-image: var(--btn-img);
+  color: var(--btn-fg);
+  text-shadow: 0 1px 1px rgb(var(--c-shade) / 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 0 0 1px rgba(194, 20, 109, 0.9),
-    0 6px 18px -6px rgba(255, 46, 147, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 1px rgb(var(--c-pink) / 0.9),
+    0 0 22px -4px rgb(var(--c-pink) / 0.65);
   transition: box-shadow 0.2s, filter 0.2s, transform 0.1s;
   &:hover {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 0 0 1px rgba(245, 197, 66, 0.55),
-      0 8px 22px -6px rgba(255, 46, 147, 0.7);
-    filter: brightness(1.05);
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 0 0 1px rgb(var(--c-pink)),
+      0 0 30px -2px rgb(var(--c-pink) / 0.8);
+    filter: brightness(1.06);
   }
   &:active { transform: scale(0.98); }
   &:disabled { opacity: 0.4; box-shadow: none; filter: none; }
 }
 
-/* Frosted black surface (cards, modals, sheets) with a fine gold hairline */
+/* Dark card surface with a fine neon-pink hairline */
 @utility glass-card {
-  background-color: rgba(20, 20, 28, 0.92);
-  border: 1px solid rgba(245, 197, 66, 0.18);
-  box-shadow: inset 0 1px 0 rgba(245, 241, 232, 0.04);
+  background-color: rgb(var(--c-surface) / 0.92);
+  background-image: var(--glass-img);
+  border: 1px solid rgb(var(--c-line) / 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -18px rgb(var(--c-pink) / 0.45);
   backdrop-filter: blur(14px);
 }
 
-/* Highlight gradient (rings, indicators, selected pins): gold → pink */
+/* Highlight gradient (rings, indicators, selected pins): light pink → neon pink */
 @utility neon-gradient {
-  background-image: linear-gradient(135deg, #f5c542 0%, #ff2e93 100%);
+  background-image: linear-gradient(135deg, var(--color-gold) 0%, var(--color-pink) 100%);
 }
 
 @utility text-glow {
-  background-image: linear-gradient(90deg, var(--color-gold), var(--color-pink));
+  background-image: linear-gradient(90deg, #ffffff, var(--color-gold) 60%, var(--color-pink));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

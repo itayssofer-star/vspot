@@ -15,7 +15,7 @@ export function StatusBar() {
   const { photo, preset, restartOnboarding } = useMe();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-[rgb(var(--c-line)/0.21)] bg-[rgb(var(--c-surface)/0.92)] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
       <div className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-2">

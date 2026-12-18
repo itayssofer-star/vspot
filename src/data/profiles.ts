@@ -3,6 +3,7 @@ import type { Profile } from '../types';
 export const PROFILES: Profile[] = [
   {
     id: 'noa', name: { en: 'Noa', he: 'נועה' }, age: 27, gender: 'woman', spotId: 'rothschild', hue: 330,
+    photo: '/profiles/noa.jpg',
     intents: ['drinks', 'dance'], distanceKm: 0.6, lastActiveMin: 0,
     bio: { en: 'Product designer. Will judge your cocktail order (lovingly).', he: 'מעצבת מוצר. אשפוט את הזמנת הקוקטייל שלך (באהבה).' },
     prompt: { key: 'ideal', answer: { en: 'A rooftop, one great song and a conversation that runs late.', he: 'גג, שיר אחד טוב ושיחה שנמשכת עד מאוחר.' } },
@@ -15,12 +16,14 @@ export const PROFILES: Profile[] = [
   },
   {
     id: 'maya', name: { en: 'Maya', he: 'מאיה' }, age: 25, gender: 'woman', spotId: 'rothschild', hue: 180,
+    photo: '/profiles/maya.jpg',
     intents: ['dance', 'chat'], distanceKm: 2.1, lastActiveMin: 0,
     bio: { en: 'Night swimmer, salsa beginner, sunset collector.', he: 'שוחה בלילה, מתחילה בסלסה, אספנית שקיעות.' },
     prompt: { key: 'tonight', answer: { en: 'Dancing badly but enthusiastically.', he: 'לרקוד גרוע אבל בהתלהבות.' } },
   },
   {
     id: 'daniel', name: { en: 'Daniel', he: 'דניאל' }, age: 29, gender: 'man', spotId: 'jaffa', hue: 30,
+    photo: '/profiles/daniel.jpg',
     intents: ['deep', 'drinks'], distanceKm: 3.2, lastActiveMin: 6,
     bio: { en: 'Architect. Old buildings and natural wine.', he: 'אדריכל. בניינים ישנים ויין טבעי.' },
     prompt: { key: 'ideal', answer: { en: 'Walking the port, then a glass of something orange.', he: 'הליכה בנמל ואז כוס של משהו כתום.' } },
@@ -72,6 +75,41 @@ export const PROFILES: Profile[] = [
     intents: ['deep', 'chat'], distanceKm: 2.6, lastActiveMin: 0,
     bio: { en: 'Data scientist who reads poetry on the bus.', he: 'דאטה סיינטיסט שקורא שירה באוטובוס.' },
     prompt: { key: 'tonight', answer: { en: 'Trying the new place in the gardens.', he: 'לנסות את המקום החדש בגינה.' } },
+  },
+  {
+    id: 'shir', name: { en: 'Shir', he: 'שיר' }, age: 26, gender: 'woman', spotId: 'dizengoff', hue: 350,
+    photo: '/profiles/shir.jpg',
+    intents: ['dance', 'drinks'], distanceKm: 0.9, lastActiveMin: 0,
+    bio: { en: 'Singer in a cover band. Karaoke is not a joke to me.', he: 'זמרת בלהקת קאברים. קריוקי זה לא בדיחה בשבילי.' },
+    prompt: { key: 'tonight', answer: { en: 'Finding the bar with the best playlist.', he: 'למצוא את הבר עם הפלייליסט הכי טוב.' } },
+  },
+  {
+    id: 'talia', name: { en: 'Talia', he: 'טליה' }, age: 28, gender: 'woman', spotId: 'rothschild', hue: 300,
+    photo: '/profiles/talia.jpg',
+    intents: ['chat', 'deep'], distanceKm: 0.5, lastActiveMin: 0,
+    bio: { en: 'Lawyer by day, amateur mixologist by night.', he: 'עורכת דין ביום, מיקסולוגית חובבת בלילה.' },
+    prompt: { key: 'askMe', answer: { en: 'The perfect negroni ratio.', he: 'היחס המושלם לנגרוני.' } },
+  },
+  {
+    id: 'roy', name: { en: 'Roy', he: 'רוי' }, age: 29, gender: 'man', spotId: 'sarona', hue: 210,
+    photo: '/profiles/roy.jpg',
+    intents: ['drinks', 'chat'], distanceKm: 1.2, lastActiveMin: 0,
+    bio: { en: 'Photographer. I know every rooftop view in the city.', he: 'צלם. מכיר כל נוף מגג בעיר.' },
+    prompt: { key: 'ideal', answer: { en: 'Sunset drinks that turn into a late dinner.', he: 'דרינק בשקיעה שהופך לארוחה מאוחרת.' } },
+  },
+  {
+    id: 'danielle', name: { en: 'Danielle', he: 'דניאלה' }, age: 27, gender: 'woman', spotId: 'florentin', hue: 40,
+    photo: '/profiles/danielle.jpg',
+    intents: ['dance', 'chat'], distanceKm: 1.6, lastActiveMin: 0,
+    bio: { en: 'UX researcher who dances like nobody is researching.', he: 'חוקרת UX שרוקדת כאילו אף אחד לא חוקר.' },
+    prompt: { key: 'tonight', answer: { en: 'One cocktail, then the dance floor.', he: 'קוקטייל אחד ואז רחבה.' } },
+  },
+  {
+    id: 'tomer', name: { en: 'Tomer', he: 'תומר' }, age: 31, gender: 'man', spotId: 'levinsky', hue: 120,
+    photo: '/profiles/tomer.jpg',
+    intents: ['drinks', 'deep'], distanceKm: 2.4, lastActiveMin: 4,
+    bio: { en: 'Brewery owner. Will absolutely talk about hops.', he: 'בעלים של מבשלת בירה. בהחלט אדבר על כשות.' },
+    prompt: { key: 'askMe', answer: { en: 'The best hidden bars on Levinsky.', he: 'הברים הנסתרים הכי טובים בלוינסקי.' } },
   },
 ];
 

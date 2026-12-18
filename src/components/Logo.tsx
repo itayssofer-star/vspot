@@ -17,8 +17,8 @@ export function LogoIcon({ size = 32, animated = true }: { size?: number; animat
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0 overflow-visible">
       <defs>
         <linearGradient id={grad} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F5C542" />
-          <stop offset="1" stopColor="#FF2E93" />
+          <stop offset="0" style={{ stopColor: 'var(--color-gold)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--color-pink)' }} />
         </linearGradient>
         <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="1.4" result="blur" />

@@ -15,16 +15,16 @@ export function MessageBubble({ message }: { message: Message }) {
       <div
         className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${
           mine
-            ? 'rounded-ee-sm bg-[#F5F1E8] text-[#0A0A0F]'
-            : 'rounded-es-sm bg-[rgba(20,20,28,0.88)] text-ivory ring-1 ring-[rgba(245,197,66,0.18)]'
+            ? 'rounded-ee-sm bg-ivory text-ink-950'
+            : 'rounded-es-sm bg-[rgb(var(--c-surface)/0.88)] text-ivory ring-1 ring-[rgb(var(--c-line)/0.18)]'
         }`}
       >
         {venue ? (
           <div>
             <p>{t('perkInvite', { venue: l(venue.name), perk: l(venue.perk) })}</p>
             <button
-              onClick={() => setTab('perks')}
-              className={`mt-2 flex w-full items-center gap-2 rounded-xl p-2 text-start ${mine ? 'bg-[#0A0A0F]/8' : 'bg-ivory/8'}`}
+              onClick={() => setTab('places')}
+              className={`mt-2 flex w-full items-center gap-2 rounded-xl p-2 text-start ${mine ? 'bg-ink-950/8' : 'bg-ivory/8'}`}
             >
               <span className="text-2xl">{venue.emoji}</span>
               <span className="min-w-0">
@@ -38,7 +38,7 @@ export function MessageBubble({ message }: { message: Message }) {
             {message.textL ? l(message.textL) : message.text}
           </p>
         )}
-        <p className={`mt-0.5 text-end text-[10px] ${mine ? 'text-[#0A0A0F]/60' : 'text-muted'}`}>{formatClock(message.at)}</p>
+        <p className={`mt-0.5 text-end text-[10px] ${mine ? 'text-ink-950/60' : 'text-muted'}`}>{formatClock(message.at)}</p>
       </div>
     </div>
   );

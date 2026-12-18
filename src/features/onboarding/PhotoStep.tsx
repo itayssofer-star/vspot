@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useMe } from '../../state/MeContext';
 import { Logo } from '../../components/Logo';
 import { EveningGlow } from '../../components/EveningGlow';
+import { Sparkles } from '../../components/Sparkles';
 import { PolishedPhoto } from '../../components/PolishedPhoto';
 import { SAMPLE_PHOTO } from './samplePhoto';
 import { fileToDataUrl } from '../../utils/image';
@@ -33,6 +34,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
   return (
     <div className="relative flex h-full flex-col overflow-y-auto px-5 pb-6 pt-5 animate-fade-in">
       <EveningGlow intensity={0.45} />
+      <Sparkles className="opacity-70" />
 
       <div className="relative flex justify-center">
         <Logo />
@@ -78,18 +80,23 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
               src={photo}
               preset={preset}
               enhanced={!polishing && showAfter}
-              className="aspect-[4/5] w-full rounded-3xl shadow-2xl ring-1 ring-ivory/15"
+              className="aspect-[4/5] w-full rounded-3xl shadow-[0_0_0_2px_#FF1493,0_0_28px_rgba(255,20,147,0.35),0_20px_40px_rgba(0,0,0,0.5)]"
             />
             {polishing && (
               <div className="absolute inset-0 overflow-hidden rounded-3xl">
                 <div className="absolute inset-0 bg-ink-950/30" />
                 <div className="absolute inset-y-0 w-full bg-linear-to-r from-transparent via-white/35 to-transparent animate-shimmer" />
-                <p className="absolute inset-x-0 bottom-4 text-center text-sm font-semibold drop-shadow">✨ {t('polishing')}</p>
+                <p className="absolute inset-x-0 bottom-4 text-center text-sm font-semibold drop-shadow">{t('polishing')}</p>
               </div>
+            )}
+            {!polishing && showAfter && (
+              <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-linear-to-r from-[#FF5CAD] to-[#FF1493] px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] text-white shadow-[0_4px_14px_rgba(255,20,147,0.45)] animate-pop">
+                PHOTO POLISHED
+              </span>
             )}
             {!polishing && (
               <span className="absolute start-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-                {showAfter ? `✨ ${t('after')}` : t('before')}
+                {showAfter ? t('after') : t('before')}
               </span>
             )}
           </div>
@@ -104,7 +111,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
                     onClick={() => setShowAfter(after)}
                     className={`rounded-lg py-2 text-sm font-medium ${showAfter === after ? 'btn-neon' : 'text-ivory-soft'}`}
                   >
-                    {after ? `✨ ${t('after')}` : t('before')}
+                    {after ? t('after') : t('before')}
                   </button>
                 ))}
               </div>
@@ -136,7 +143,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
                 className="w-full rounded-xl glass-card px-4 py-3 text-sm outline-none placeholder:text-muted-dim focus:border-pink focus:ring-2 focus:ring-pink/60"
               />
 
-              <button onClick={onDone} className="w-full rounded-2xl btn-neon py-3.5 font-bold text-ivory">
+              <button onClick={onDone} className="w-full rounded-full btn-neon py-3.5 font-bold">
                 {t('enterApp')}
               </button>
               <button onClick={() => fileRef.current?.click()} className="w-full py-1 text-sm text-muted">

@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react';
 
 /** Both feeds share the VibeSpot neon ring (cyan → purple → pink); the halo tint differs per person. */
-const NEON_RING = 'linear-gradient(135deg, #F5C542 0%, #F5C542 50%, #FF2E93 100%)';
+const NEON_RING = 'linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold) 50%, var(--color-pink) 100%)';
 const RINGS = {
   pink: {
     ring: NEON_RING,
-    glow: 'rgba(255, 46, 147, 0.55)',
-    halo: 'rgba(245, 197, 66, 0.55)',
+    glow: 'rgb(var(--c-pink)/0.55)',
+    halo: 'rgb(var(--c-line)/0.55)',
     border: 'border-pink/80',
   },
   cyan: {
     ring: NEON_RING,
-    glow: 'rgba(245, 197, 66, 0.5)',
-    halo: 'rgba(245, 197, 66, 0.45)',
+    glow: 'rgb(var(--c-line)/0.5)',
+    halo: 'rgb(var(--c-line)/0.45)',
     border: 'border-gold/80',
   },
 } as const;
@@ -37,7 +37,7 @@ export function FloatingFeed({ name, face, speaking, ring, muted, online = true,
   const r = RINGS[ring];
 
   const label = (
-    <div className="flex max-w-[70vw] items-center gap-2 rounded-full bg-[rgba(20,20,28,0.88)] px-3 py-1.5 text-xs font-semibold text-ivory ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md">
+    <div className="flex max-w-[70vw] items-center gap-2 rounded-full bg-[rgb(var(--c-surface)/0.88)] px-3 py-1.5 text-xs font-semibold text-ivory ring-1 ring-[rgb(var(--c-line)/0.21)] backdrop-blur-md">
       {muted ? (
         <span aria-hidden>🔇</span>
       ) : (
@@ -75,7 +75,7 @@ export function FloatingFeed({ name, face, speaking, ring, muted, online = true,
             boxShadow: speaking ? `0 0 36px ${r.glow}, 0 0 8px ${r.glow}` : `0 0 18px ${r.glow}`,
           }}
         >
-          <div className="relative size-full overflow-hidden rounded-full border-2 border-[#0A0A0F] bg-[#14141C] [container-type:size]">
+          <div className="relative size-full overflow-hidden rounded-full border-2 border-ink-950 bg-ink-800 [container-type:size]">
             {face}
             <div className="pointer-events-none absolute inset-0 rounded-full bg-linear-to-br from-white/15 via-transparent to-black/25" />
           </div>
@@ -83,7 +83,7 @@ export function FloatingFeed({ name, face, speaking, ring, muted, online = true,
 
         {/* Speaker badge */}
         <span
-          className={`absolute end-[2%] top-[2%] grid size-8 place-items-center rounded-full text-sm ring-2 ring-[#0A0A0F] transition-all duration-300 ${
+          className={`absolute end-[2%] top-[2%] grid size-8 place-items-center rounded-full text-sm ring-2 ring-ink-950 transition-all duration-300 ${
             speaking ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
           }`}
           style={{ background: r.ring }}
@@ -93,7 +93,7 @@ export function FloatingFeed({ name, face, speaking, ring, muted, online = true,
         </span>
 
         {/* Online dot */}
-        {online && <span className="absolute bottom-[7%] end-[7%] size-4 rounded-full bg-gold ring-[3px] ring-[#0A0A0F]" aria-label="online" />}
+        {online && <span className="absolute bottom-[7%] end-[7%] size-4 rounded-full bg-gold ring-[3px] ring-ink-950" aria-label="online" />}
       </div>
 
       {!labelAbove && label}

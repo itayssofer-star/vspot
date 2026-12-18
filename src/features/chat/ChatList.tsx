@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useApp } from '../../state/AppContext';
 import { Avatar } from '../../components/Avatar';
@@ -7,9 +8,33 @@ import { venueById } from '../../data/venues';
 import { formatClock } from '../../utils/format';
 import type { Message } from '../../types';
 
+/** Who appears in the "Active Matches" row, in order. */
+const ACTIVE_MATCHES = ['noa', 'shir', 'talia', 'roy', 'danielle'];
+
+/** Current time, refreshed every `ms` so the "12m left" pills count down. */
+function useNow(ms: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}
+
+function TimerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 9.5v4l2.5 2M9.5 2.5h5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Messages tab: active-matches strip + glass conversation cards with live-night countdown pills. */
 export function ChatList() {
   const { t, l } = useI18n();
   const { conversations, openChat, typing, setTab } = useApp();
+  const now = useNow(15_000);
 
   const preview = (m: Message | undefined) => {
     if (!m) return '';
@@ -23,59 +48,104 @@ export function ChatList() {
   const list = Object.values(conversations).sort(
     (a, b) => (b.messages.at(-1)?.at ?? 0) - (a.messages.at(-1)?.at ?? 0),
   );
+  const unreadChats = list.filter((c) => c.unread > 0).length;
+  const matches = ACTIVE_MATCHES.map(profileById).filter((p) => !!p);
 
   return (
-    <div className="p-4">
-      <h1 className="mb-3 text-xl font-bold">{t('messages')}</h1>
-      {list.length === 0 ? (
-        <div className="rounded-2xl glass-card p-6 text-center">
-          <p className="text-sm text-muted">{t('noChats')}</p>
-          <button onClick={() => setTab('discover')} className="mt-4 rounded-xl btn-neon px-4 py-2 text-sm font-bold">
-            {t('findPeople')}
-          </button>
+    <div className="pb-6">
+      {/* Active matches */}
+      <section className="pt-5">
+        <div className="flex items-baseline justify-between px-4">
+          <h2 className="text-xl font-bold text-white">{t('activeMatches')}</h2>
+          <span className="text-sm text-muted">{t('onlineNow')}</span>
         </div>
-      ) : (
-        <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl glass-card">
-          {list.map((c) => {
-            const p = profileById(c.profileId);
-            if (!p) return null;
-            const last = c.messages.at(-1);
-            const spot = spotById(p.spotId);
-            return (
-              <li key={c.profileId}>
-                <button onClick={() => openChat(p.id)} className="flex w-full items-center gap-3 p-3 text-start hover:bg-ivory/5">
-                  <Avatar profile={p} online={p.lastActiveMin === 0} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-semibold">{l(p.name)}</span>
-                      {last && <span className="text-[11px] text-muted-dim">{formatClock(last.at)}</span>}
-                    </div>
-                    <p className={`truncate text-sm ${c.unread ? 'font-medium text-ivory' : 'text-muted'}`}>
-                      {typing[p.id] ? (
-                        <span className="text-pink">{t('typing')}</span>
-                      ) : last ? (
-                        <>
-                          {last.from === 'me' && <span className="text-muted-dim">{t('you')}: </span>}
-                          {preview(last)}
-                        </>
-                      ) : (
-                        <span className="text-muted-dim">
-                          {spot?.emoji} {spot && l(spot.name)}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  {c.unread > 0 && (
-                    <span className="grid size-5 place-items-center rounded-full bg-pink text-[10px] font-bold text-ink-950">
-                      {c.unread}
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
+        <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-3 pb-1 pt-1">
+          {matches.map((p) => (
+            <li key={p.id} className="shrink-0">
+              <button onClick={() => openChat(p.id)} className="flex w-[74px] flex-col items-center gap-2 p-1">
+                <Avatar profile={p} size="match" glow online={p.lastActiveMin === 0} />
+                <span className="w-full truncate text-center text-[13px] font-medium text-ivory-dim">{l(p.name)}</span>
+              </button>
+            </li>
+          ))}
         </ul>
-      )}
+      </section>
+
+      {/* Conversations */}
+      <section className="px-4 pt-5">
+        <h1 className="flex items-center gap-2.5 text-xl font-bold text-white">
+          {t('messages')}
+          {unreadChats > 0 && (
+            <span className="grid h-6 min-w-6 place-items-center rounded-full border border-pink/60 bg-pink/15 px-1.5 text-xs font-bold text-white shadow-[0_0_10px_rgb(var(--c-pink)/0.45)]">
+              {unreadChats}
+            </span>
+          )}
+        </h1>
+
+        {list.length === 0 ? (
+          <div className="mt-3 rounded-2xl glass-card p-6 text-center">
+            <p className="text-sm text-muted">{t('noChats')}</p>
+            <button onClick={() => setTab('discover')} className="mt-4 rounded-xl btn-neon px-4 py-2 text-sm font-bold">
+              {t('findPeople')}
+            </button>
+          </div>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {list.map((c) => {
+              const p = profileById(c.profileId);
+              if (!p) return null;
+              const last = c.messages.at(-1);
+              const spot = spotById(p.spotId);
+              const minsLeft = c.expiresAt ? Math.ceil((c.expiresAt - now) / 60_000) : 0;
+              return (
+                <li key={c.profileId}>
+                  <button
+                    onClick={() => openChat(p.id)}
+                    className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-[rgb(var(--c-surface)/0.6)] p-3.5 text-start shadow-[0_10px_30px_-20px_rgb(var(--c-pink)/0.6)] backdrop-blur-xl transition hover:border-pink/30 active:scale-[0.99]"
+                  >
+                    <Avatar profile={p} size="ml" online={p.lastActiveMin === 0} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-base font-bold text-white">{l(p.name)}</span>
+                        <span className="ms-auto flex shrink-0 items-center gap-2">
+                          {minsLeft > 0 && (
+                            <span className="flex items-center gap-1 rounded-full border border-pink/70 bg-pink/10 px-2 py-0.5 text-[11px] font-semibold text-[#FF5CAD] shadow-[0_0_10px_rgb(var(--c-pink)/0.45)]">
+                              <TimerIcon />
+                              {t('minLeft', { m: minsLeft })}
+                            </span>
+                          )}
+                          {last && <span className="text-xs tabular-nums text-muted">{formatClock(last.at)}</span>}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-end gap-2">
+                        <p className={`line-clamp-2 flex-1 text-sm leading-snug ${c.unread ? 'text-ivory' : 'text-ivory-soft'}`}>
+                          {typing[p.id] ? (
+                            <span className="text-pink">{t('typing')}</span>
+                          ) : last ? (
+                            <>
+                              {last.from === 'me' && <span className="text-muted-dim">{t('you')}: </span>}
+                              {preview(last)}
+                            </>
+                          ) : (
+                            <span className="text-muted-dim">
+                              {spot?.emoji} {spot && l(spot.name)}
+                            </span>
+                          )}
+                        </p>
+                        {c.unread > 0 && (
+                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-pink text-[10px] font-bold text-white shadow-[0_0_8px_rgb(var(--c-pink)/0.7)]">
+                            {c.unread}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

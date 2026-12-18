@@ -22,10 +22,11 @@ const icons: Record<Tab, ReactNode> = {
       <path d="M4 5h16v11H8l-4 4V5Z" strokeLinejoin="round" />
     </svg>
   ),
-  perks: (
+  places: (
     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8}>
-      <path d="M3 8h18v4a2 2 0 0 0 0 4v0H3v0a2 2 0 0 0 0-4V8Z" strokeLinejoin="round" />
-      <path d="M14 8v8" strokeDasharray="2 2" />
+      {/* Cocktail glass */}
+      <path d="M4 4h16l-8 9-8-9Z" strokeLinejoin="round" />
+      <path d="M12 13v7M8 20h8M6.5 7h11" strokeLinecap="round" />
     </svg>
   ),
 };
@@ -34,17 +35,17 @@ const TABS: { id: Tab; label: StringKey }[] = [
   { id: 'discover', label: 'tabDiscover' },
   { id: 'dates', label: 'tabDates' },
   { id: 'chats', label: 'tabChats' },
-  { id: 'perks', label: 'tabPerks' },
+  { id: 'places', label: 'tabPlaces' },
 ];
 
 export function BottomNav() {
   const { t } = useI18n();
   const { tab, setTab, unreadTotal, passes } = useApp();
   const activePasses = passes.filter((p) => p.status === 'active').length;
-  const badges: Partial<Record<Tab, number>> = { chats: unreadTotal, perks: activePasses };
+  const badges: Partial<Record<Tab, number>> = { chats: unreadTotal, places: activePasses };
 
   return (
-    <nav className="sticky bottom-0 z-30 border-t border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+    <nav className="sticky bottom-0 z-30 border-t border-[rgb(var(--c-line)/0.21)] bg-[rgb(var(--c-surface)/0.92)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
       <ul className="grid grid-cols-4">
         {TABS.map(({ id, label }) => {
           const active = tab === id;
@@ -61,7 +62,7 @@ export function BottomNav() {
                 <span className={`grid h-8 w-14 place-items-center rounded-full transition ${active ? 'btn-neon' : ''}`}>{icons[id]}</span>
                 {t(label)}
                 {badge > 0 && (
-                  <span className="absolute top-1 start-[calc(50%+10px)] min-w-4 rounded-full bg-gold px-1 text-[10px] font-bold leading-4 text-ink-950 ring-2 ring-[#14141C]">
+                  <span className="absolute top-1 start-[calc(50%+10px)] min-w-4 rounded-full bg-gold px-1 text-[10px] font-bold leading-4 text-ink-950 ring-2 ring-ink-800">
                     {badge}
                   </span>
                 )}

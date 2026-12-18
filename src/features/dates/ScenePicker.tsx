@@ -18,7 +18,7 @@ export function ScenePicker({ value, onChange }: { value: VideoSceneId; onChange
             className={`flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition ${
               active
                 ? 'btn-neon'
-                : 'border border-[rgba(245,197,66,0.15)] bg-[rgba(20,20,28,0.7)] text-ivory-soft hover:border-[rgba(245,197,66,0.33)] hover:text-ivory'
+                : 'border border-[rgb(var(--c-line)/0.15)] bg-[rgb(var(--c-surface)/0.7)] text-ivory-soft hover:border-[rgb(var(--c-line)/0.33)] hover:text-ivory'
             }`}
           >
             <span aria-hidden className="text-sm">{SCENE_EMOJI[s]}</span>

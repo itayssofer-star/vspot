@@ -53,7 +53,7 @@ export function TimedChatScreen() {
   return (
     <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-ink-900 animate-fade-in">
       {/* Header */}
-      <div className="border-b border-[rgba(245,197,66,0.21)] bg-[rgba(20,20,28,0.92)] px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="border-b border-[rgba(255,20,147,0.22)] bg-[rgba(22,22,28,0.92)] px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
           <button onClick={closeTimedChat} className="grid size-9 place-items-center rounded-full hover:bg-ivory/10" aria-label={t('leave')}>
             <svg viewBox="0 0 24 24" className={`size-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2}>

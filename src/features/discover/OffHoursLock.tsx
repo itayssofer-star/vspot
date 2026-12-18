@@ -20,7 +20,7 @@ export function OffHoursLock() {
           {t('lockedBody', { left: formatDuration(t, evening.minutesUntilOpen) })}
         </p>
         <button
-          onClick={() => setTab('perks')}
+          onClick={() => setTab('places')}
           className="mt-5 w-full rounded-xl btn-neon py-3 text-sm font-bold"
         >
           {t('lockedCta')}

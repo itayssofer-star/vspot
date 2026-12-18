@@ -1,3 +1,4 @@
+import { themedHue } from '../../components/Avatar';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Profile, VideoSceneId } from '../../types';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -87,7 +88,7 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
     <div
       className="grid size-full place-items-center"
       style={{
-        background: `radial-gradient(circle at 34% 28%, hsl(${profile.hue} 90% 78%) 0%, hsl(${profile.hue} 70% 52%) 42%, hsl(${(profile.hue + 40) % 360} 65% 24%) 100%)`,
+        background: `radial-gradient(circle at 34% 28%, hsl(${themedHue(profile.hue)} 90% 78%) 0%, hsl(${themedHue(profile.hue)} 70% 52%) 42%, hsl(${themedHue(profile.hue, 0.12)} 65% 24%) 100%)`,
       }}
     >
       <span className="font-light text-ivory drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]" style={{ fontSize: '44cqw' }}>
@@ -97,41 +98,41 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
   );
 
   const myFace = camOff ? (
-    <div className="grid size-full place-items-center bg-[#14141C] text-[#948E83]" style={{ fontSize: '24cqw' }}>
+    <div className="grid size-full place-items-center bg-ink-800 text-muted" style={{ fontSize: '24cqw' }}>
       📷
     </div>
   ) : photo ? (
     <PolishedPhoto src={photo} preset={preset} className="size-full" />
   ) : (
-    <div className="grid size-full place-items-center bg-[linear-gradient(135deg,#FF2E93,#F5C542)] font-light text-ivory" style={{ fontSize: '40cqw' }}>
+    <div className="grid size-full place-items-center bg-[linear-gradient(135deg,var(--color-pink),var(--color-gold))] font-light text-ivory" style={{ fontSize: '40cqw' }}>
       {myName.charAt(0)}
     </div>
   );
 
   return (
-    <div className="fixed inset-0 z-50 mx-auto max-w-md overflow-hidden bg-[#0A0A0F] text-[#F5F1E8] animate-fade-in">
+    <div className="fixed inset-0 z-50 mx-auto max-w-md overflow-hidden bg-ink-950 text-ivory animate-fade-in">
       {/* One continuous panoramic scene behind everything */}
       <SceneBackground scene={scene} variant="wide" dim={0.3} animated />
       {/* Dark readability overlay + ambient neon glows (purple / pink / cyan) */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,15,0.7)_0%,rgba(10,10,15,0.35)_25%,rgba(10,10,15,0.5)_55%,rgba(10,10,15,0.88)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_40%_at_50%_18%,rgba(245,197,66,0.28),transparent_70%),radial-gradient(ellipse_60%_35%_at_100%_60%,rgba(255,46,147,0.16),transparent_70%),radial-gradient(ellipse_70%_40%_at_50%_92%,rgba(245,197,66,0.2),transparent_70%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-base)/0.7)_0%,rgb(var(--c-base)/0.35)_25%,rgb(var(--c-base)/0.5)_55%,rgb(var(--c-base)/0.88)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_40%_at_50%_18%,rgb(var(--c-line)/0.28),transparent_70%),radial-gradient(ellipse_60%_35%_at_100%_60%,rgb(var(--c-pink)/0.16),transparent_70%),radial-gradient(ellipse_70%_40%_at_50%_92%,rgb(var(--c-line)/0.2),transparent_70%)]" />
 
       <div className="relative flex h-full flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-[max(0.9rem,env(safe-area-inset-top))] text-xs">
-          <span className="flex items-center gap-1.5 rounded-full bg-[rgba(20,20,28,0.75)] px-2.5 py-1 font-bold uppercase tracking-wide text-[#F5F1E8] ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md">
-            <span className="size-1.5 animate-pulse rounded-full bg-[#FF2E93]" />
+          <span className="flex items-center gap-1.5 rounded-full bg-[rgb(var(--c-surface)/0.75)] px-2.5 py-1 font-bold uppercase tracking-wide text-ivory ring-1 ring-[rgb(var(--c-line)/0.21)] backdrop-blur-md">
+            <span className="size-1.5 animate-pulse rounded-full bg-pink" />
             {t('simulated')}
           </span>
-          <span className="rounded-full bg-[rgba(20,20,28,0.75)] px-3 py-1 font-mono text-sm font-bold tabular-nums ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md" dir="ltr">
+          <span className="rounded-full bg-[rgb(var(--c-surface)/0.75)] px-3 py-1 font-mono text-sm font-bold tabular-nums ring-1 ring-[rgb(var(--c-line)/0.21)] backdrop-blur-md" dir="ltr">
             {formatMmSs(elapsed * 1000)}
-            <span className="ms-2 text-xs font-normal text-[#948E83]">
+            <span className="ms-2 text-xs font-normal text-muted">
               {Math.min(shown, script.length)}/{script.length}
             </span>
           </span>
           <button
             onClick={cycleScene}
-            className="rounded-full bg-[rgba(20,20,28,0.75)] px-2.5 py-1 font-semibold ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md"
+            className="rounded-full bg-[rgb(var(--c-surface)/0.75)] px-2.5 py-1 font-semibold ring-1 ring-[rgb(var(--c-line)/0.21)] backdrop-blur-md"
           >
             {SCENE_EMOJI[scene]} {t(`scene_${scene}`)} ⟳
           </button>
@@ -161,11 +162,11 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
                 key={`${epoch}-${shown - arr.length + i}`}
                 className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[15px] font-medium leading-snug shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-opacity animate-fade-up ${
                   mine
-                    ? 'self-end rounded-ee-sm bg-[#F5F1E8] text-[#0A0A0F]'
-                    : 'self-start rounded-es-sm bg-[rgba(20,20,28,0.88)] text-ivory ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-md'
+                    ? 'self-end rounded-ee-sm bg-ivory text-ink-950'
+                    : 'self-start rounded-es-sm bg-[rgb(var(--c-surface)/0.88)] text-ivory ring-1 ring-[rgb(var(--c-line)/0.21)] backdrop-blur-md'
                 } ${isLatest ? 'opacity-100' : 'opacity-75'}`}
               >
-                <span className={`block text-[11px] font-bold ${mine ? 'text-[#C2146D]' : 'text-[#F5C542]'}`}>
+                <span className={`block text-[11px] font-bold ${mine ? 'text-pink-deep' : 'text-gold'}`}>
                   {mine ? myName : themName}
                   {isLatest && speaking === line.from && !speakerMuted && <span className="ms-1">🔊</span>}
                 </span>
@@ -188,7 +189,7 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
         </div>
 
         {/* Controls on a glass bar */}
-        <div className="mx-3 mb-[max(0.9rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-3 rounded-full bg-[rgba(20,20,28,0.78)] px-3 py-2.5 ring-1 ring-[rgba(245,197,66,0.21)] backdrop-blur-xl">
+        <div className="mx-3 mb-[max(0.9rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-3 rounded-full bg-[rgb(var(--c-surface)/0.78)] px-3 py-2.5 ring-1 ring-[rgb(var(--c-line)/0.21)] backdrop-blur-xl">
           <ControlButton active={speakerMuted} onClick={toggleSpeaker} label={speakerMuted ? t('unmuteSpeaker') : t('muteSpeaker')}>
             {speakerMuted ? '🔈' : '🔊'}
           </ControlButton>
@@ -212,13 +213,13 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
           </button>
         </div>
 
-        {!speechSupported && <p className="pb-2 text-center text-[11px] text-[#948E83]">{t('speechUnsupported')}</p>}
+        {!speechSupported && <p className="pb-2 text-center text-[11px] text-muted">{t('speechUnsupported')}</p>}
       </div>
 
       {connecting && (
-        <div className="absolute inset-0 grid place-items-center bg-[rgba(10,10,15,0.55)] backdrop-blur-sm">
+        <div className="absolute inset-0 grid place-items-center bg-[rgb(var(--c-base)/0.55)] backdrop-blur-sm">
           <p className="flex items-center gap-2 font-semibold">
-            <span className="size-4 animate-spin rounded-full border-2 border-ivory/30 border-t-[#F5C542]" />
+            <span className="size-4 animate-spin rounded-full border-2 border-ivory/30 border-t-gold" />
             {t('connecting')}
           </p>
         </div>
@@ -239,7 +240,7 @@ function ControlButton({ children, onClick, active, label }: { children: ReactNo
       title={label}
       aria-pressed={active}
       className={`grid size-11 place-items-center rounded-full text-lg transition active:scale-95 ${
-        active ? 'bg-[#F5F1E8] text-[#0A0A0F]' : 'bg-ivory/10 hover:bg-ivory/20'
+        active ? 'bg-ivory text-ink-950' : 'bg-ivory/10 hover:bg-ivory/20'
       }`}
     >
       {children}

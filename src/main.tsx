@@ -20,3 +20,6 @@ createRoot(document.getElementById('root')!).render(
     </I18nProvider>
   </StrictMode>,
 );
+
+// Tell the inline launch splash (index.html) that the app has painted.
+requestAnimationFrame(() => (window as Window & { __appReady?: () => void }).__appReady?.());

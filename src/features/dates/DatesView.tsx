@@ -44,7 +44,7 @@ export function DatesView() {
           </div>
           <button
             onClick={() => invite(ONLINE.find((p) => p.id === DEMO_PROFILE_ID) ?? ONLINE[0])}
-            className="shrink-0 rounded-full border border-[rgba(245,197,66,0.27)] bg-[rgba(20,20,28,0.8)] px-3 py-1.5 text-xs font-bold text-gold"
+            className="shrink-0 rounded-full border border-[rgb(var(--c-line)/0.27)] bg-[rgb(var(--c-surface)/0.8)] px-3 py-1.5 text-xs font-bold text-gold"
           >
             ⚡ {t('quickDemo')}
           </button>
@@ -75,13 +75,13 @@ export function DatesView() {
                   }`}
                 >
                   <span
-                    className={`relative rounded-full p-[2px] transition ${isSel ? 'neon-gradient -translate-y-1 shadow-[0_0_16px_rgba(255,46,147,0.6)]' : 'bg-transparent group-hover:bg-[rgba(245,197,66,0.24)]'}`}
+                    className={`relative rounded-full p-[2px] transition ${isSel ? 'neon-gradient -translate-y-1 shadow-[0_0_16px_rgb(var(--c-pink)/0.6)]' : 'bg-transparent group-hover:bg-[rgb(var(--c-line)/0.24)]'}`}
                   >
                     <span className="block rounded-full bg-ink-900 p-[2px]">
                       <Avatar profile={p} size="sm" />
                     </span>
                     {isSel && (
-                      <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-pink text-[9px] font-black text-ivory ring-2 ring-[#14141C] animate-pop">
+                      <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-pink text-[9px] font-black text-ivory ring-2 ring-ink-800 animate-pop">
                         ✓
                       </span>
                     )}

@@ -28,7 +28,7 @@ export function ItsADate() {
         <button
           onClick={() => {
             closeTimedChat();
-            setTab('perks');
+            setTab('places');
           }}
           className="w-full rounded-2xl btn-neon py-3.5 font-bold"
         >

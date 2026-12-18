@@ -14,7 +14,7 @@ export function WelcomeBanner() {
     <section
       className={`relative overflow-hidden rounded-3xl p-4 ${
         live
-          ? 'border border-[rgba(245,197,66,0.21)] bg-linear-to-br from-pink/35 via-pink/20 to-gold/15 shadow-[0_8px_24px_rgba(255,46,147,0.25)]'
+          ? 'border border-[rgb(var(--c-line)/0.21)] bg-linear-to-br from-pink/35 via-pink/20 to-gold/15 shadow-[0_8px_24px_rgb(var(--c-pink)/0.25)]'
           : 'glass-card'
       }`}
     >
