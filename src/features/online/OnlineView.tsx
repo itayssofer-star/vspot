@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Profile } from '../../types';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useApp } from '../../state/AppContext';
-import { profileById } from '../../data/profiles';
+import { PROFILES, profileById } from '../../data/profiles';
 import { ONLINE_FEED, type FeedEntry, type OnlineStatus } from '../../data/onlineFeed';
 import { InvitePickerSheet } from '../invite/InvitePickerSheet';
 import { LiveDateFlow } from '../dates/LiveDateFlow';
@@ -13,14 +13,21 @@ import { START_LABEL, type DemoMode } from '../../hooks/useEveningStatus';
 import { formatDuration } from '../../utils/format';
 
 const FEED_SIZE = 5;
-/** Every few minutes (2–4) exactly one person comes online: their photo replaces one in the row and tops the feed. */
+/** Every few minutes (2–4) one person from the feed pool comes online and tops the feed (the feed's own rhythm). */
 const SWAP_MIN_MS = 120_000;
 const SWAP_MAX_MS = 240_000;
+/** The avatar row rotates much faster (demo): every 10–15 s one person leaves and a new one fades in. */
+const ROW_SWAP_MIN_MS = 10_000;
+const ROW_SWAP_MAX_MS = 15_000;
 const FADE_MS = 700;
 const GLOW_MS = 2200;
 
 const ENTRY = Object.fromEntries(ONLINE_FEED.map((e) => [e.profileId, e])) as Record<string, FeedEntry>;
-const ROW_INIT = ['noa', 'maya', 'tamar', 'omer', 'talia', 'roy'];
+const ROW_INIT = ['noa', 'maya', 'tamar', 'omer', 'talia', 'roy', 'shira', 'alon', 'lia'];
+/** Everyone with a photo can appear in the avatar row (larger pool than the feed). */
+const ROW_POOL = PROFILES.filter((p) => p.photo).map((p) => p.id);
+const ONLINE: OnlineStatus = { kind: 'online' };
+const statusOf = (id: string) => ENTRY[id]?.status ?? ONLINE;
 const FEED_INIT = ['noa', 'maya', 'talia', 'roy', 'omer'];
 const MODE_KEY = { auto: 'demoAuto', live: 'demoLive', off: 'demoOff' } as const satisfies Record<DemoMode, string>;
 const GREEN = '#34C759';
@@ -60,46 +67,57 @@ export function OnlineView() {
   const [justJoined, setJustJoined] = useState<string | null>(null);
   const [bannerTick, setBannerTick] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Tapped avatar in the top row → enlarged photo preview. */
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [calling, setCalling] = useState<Profile | null>(null);
   /** Sub-tab under the avatar row: live people vs. tonight's hangouts & guestlists. */
   const [sub, setSub] = useState<'online' | 'hangouts'>('online');
   const rowRef = useRef(row);
   rowRef.current = row;
+  const feedRef = useRef(feed);
+  feedRef.current = feed;
 
   useEffect(() => {
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
     let alive = true;
     // Warm the cache with every photo in the pool, so swaps are instant
-    ONLINE_FEED.forEach((e) => {
-      const src = profileById(e.profileId)?.photo;
+    ROW_POOL.forEach((id) => {
+      const src = profileById(id)?.photo;
       if (src) preload(src);
     });
 
-    const swap = async () => {
+    // Avatar row: one person out, one new person in (only once the newcomer's photo is ready)
+    const swapRow = async () => {
       const current = rowRef.current;
-      const hidden = ONLINE_FEED.filter((e) => !current.some((s) => s.id === e.profileId));
-      const next = hidden.length ? profileById(pick(hidden).profileId) : undefined;
-      // Only swap once the newcomer's PHOTO is ready; otherwise skip this round
+      const hidden = ROW_POOL.filter((id) => !current.some((x) => x.id === id));
+      const next = hidden.length ? profileById(pick(hidden)) : undefined;
       if (next?.photo && (await preload(next.photo)) && alive) {
         const index = Math.floor(Math.random() * current.length);
         const id = next.id;
-        setRow((s) => s.map((x, i) => (i === index ? { ...x, phase: 'leaving' } : x)));
-        later(() => {
-          setRow((s) => s.map((x, i) => (i === index ? { id, phase: 'entering' } : x)));
-          setFeed((f) => [id, ...f.filter((x) => x !== id)].slice(0, FEED_SIZE));
-          setJustJoined(id);
-          setBannerTick((n) => n + 1);
-        }, FADE_MS);
-        later(() => {
-          setRow((s) => s.map((x, i) => (i === index && x.id === id ? { ...x, phase: 'shown' } : x)));
-          setJustJoined((j) => (j === id ? null : j));
-        }, FADE_MS + GLOW_MS);
+        setRow((r) => r.map((x, i) => (i === index ? { ...x, phase: 'leaving' } : x)));
+        later(() => setRow((r) => r.map((x, i) => (i === index ? { id, phase: 'entering' } : x))), FADE_MS);
+        later(() => setRow((r) => r.map((x, i) => (i === index && x.id === id ? { ...x, phase: 'shown' } : x))), FADE_MS + GLOW_MS);
       }
-      schedule();
+      later(swapRow, ROW_SWAP_MIN_MS + Math.random() * (ROW_SWAP_MAX_MS - ROW_SWAP_MIN_MS));
     };
-    const schedule = () => later(swap, SWAP_MIN_MS + Math.random() * (SWAP_MAX_MS - SWAP_MIN_MS));
-    schedule();
+
+    // Feed: unchanged rhythm, every 2–4 minutes someone new tops the feed and the divider flares
+    const swapFeed = async () => {
+      const hidden = ONLINE_FEED.filter((e) => !feedRef.current.includes(e.profileId));
+      const next = hidden.length ? profileById(pick(hidden).profileId) : undefined;
+      if (next?.photo && (await preload(next.photo)) && alive) {
+        const id = next.id;
+        setFeed((f) => [id, ...f.filter((x) => x !== id)].slice(0, FEED_SIZE));
+        setJustJoined(id);
+        setBannerTick((n) => n + 1);
+        later(() => setJustJoined((j) => (j === id ? null : j)), GLOW_MS);
+      }
+      later(swapFeed, SWAP_MIN_MS + Math.random() * (SWAP_MAX_MS - SWAP_MIN_MS));
+    };
+
+    later(swapRow, ROW_SWAP_MIN_MS + Math.random() * (ROW_SWAP_MAX_MS - ROW_SWAP_MIN_MS));
+    later(swapFeed, SWAP_MIN_MS + Math.random() * (SWAP_MAX_MS - SWAP_MIN_MS));
     return () => {
       alive = false;
       timers.forEach(clearTimeout);
@@ -172,32 +190,32 @@ export function OnlineView() {
         )}
       </header>
 
-      {/* Row of round avatars */}
-      <ul className="no-scrollbar relative mt-5 flex gap-3 overflow-x-auto px-4 pb-1">
+      {/* Row of small round avatars (Messenger-style active row); tap → enlarged preview */}
+      <ul className="no-scrollbar relative mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
         {row.map((slot, i) => {
           const p = profileById(slot.id);
-          const e = ENTRY[slot.id];
-          if (!p || !e) return null;
+          if (!p) return null;
           return (
             <li
               key={i}
-              className={`w-[98px] shrink-0 transition-[opacity,transform] duration-700 ease-out ${slot.phase === 'leaving' ? 'scale-90 opacity-0' : 'scale-100 opacity-100'}`}
+              className={`w-[60px] shrink-0 transition-[opacity,transform] duration-700 ease-out ${slot.phase === 'leaving' ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}
             >
-              <button key={slot.id} onClick={() => setSelectedId(p.id)} className="flex w-full flex-col items-center">
+              <button
+                key={slot.id}
+                onClick={() => setPreviewId(p.id)}
+                aria-label={`${l(p.name)}, ${p.age}`}
+                className={`flex w-full flex-col items-center ${slot.phase === 'entering' ? 'row-pop-in' : ''}`}
+              >
                 <span
-                  className={`relative block size-[86px] rounded-full bg-[linear-gradient(145deg,#F4E6CB,#D4AF6A_45%,#7A4E24)] p-[2.5px] shadow-[0_0_18px_-4px_rgba(212,175,106,0.65)] ${slot.phase === 'entering' ? 'online-in' : ''}`}
+                  className={`relative block size-[52px] rounded-full bg-[linear-gradient(145deg,#F4E6CB,#D4AF6A_45%,#7A4E24)] p-[1.5px] ${slot.phase === 'entering' ? 'online-in' : ''}`}
                 >
-                  <span className="block size-full overflow-hidden rounded-full bg-ink-800 ring-2 ring-ink-950">
+                  <span className="block size-full overflow-hidden rounded-full bg-ink-800 ring-[1.5px] ring-ink-950">
                     <Photo profile={p} className="size-full object-cover" />
                   </span>
-                  <span className="absolute bottom-1 end-1 size-[15px] rounded-full ring-[2.5px] ring-ink-950" style={{ background: GREEN }} />
+                  <span className="absolute bottom-0 end-0 size-[13px] rounded-full ring-2 ring-ink-950" style={{ background: GREEN }} />
                 </span>
-                <span className="mt-2 w-full truncate text-center text-[15px] font-bold leading-tight text-white">
+                <span className="mt-1 w-full truncate text-center text-[11.5px] font-semibold leading-tight text-ivory-dim">
                   {l(p.name)}, {p.age}
-                </span>
-                <span className="mt-0.5 flex w-full items-center justify-center gap-1 truncate text-[11px] text-ivory-soft">
-                  <StatusMark status={e.status} />
-                  <span className="truncate">{statusText(p, e.status)}</span>
                 </span>
               </button>
             </li>
@@ -310,6 +328,107 @@ export function OnlineView() {
       )}
 
       <InvitePickerSheet profileId={selectedId} onClose={() => setSelectedId(null)} />
+      {previewId && (
+        <AvatarPreview
+          profile={profileById(previewId)!}
+          statusText={statusText(profileById(previewId)!, statusOf(previewId))}
+          status={statusOf(previewId)}
+          message={ENTRY[previewId] ? l(ENTRY[previewId].message) : undefined}
+          canCall={evening.isActive}
+          onClose={() => setPreviewId(null)}
+          onCall={(p) => {
+            setPreviewId(null);
+            setCalling(p);
+          }}
+          onInvite={(p) => {
+            setPreviewId(null);
+            setSelectedId(p.id);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Sleek dark lightbox: the tapped avatar's photo large, with name, age, status, bio and quick actions. */
+function AvatarPreview({
+  profile: p,
+  status,
+  statusText,
+  message,
+  canCall,
+  onClose,
+  onCall,
+  onInvite,
+}: {
+  profile: Profile;
+  status: OnlineStatus;
+  statusText: string;
+  message?: string;
+  canCall: boolean;
+  onClose: () => void;
+  onCall: (p: Profile) => void;
+  onInvite: (p: Profile) => void;
+}) {
+  const { t, l, dir } = useI18n();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div
+      className="fixed inset-0 z-50 mx-auto grid max-w-md place-items-center bg-black/75 px-6 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+      dir={dir}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${l(p.name)}, ${p.age}`}
+        onClick={(e) => e.stopPropagation()}
+        className="preview-pop w-full max-w-[340px] overflow-hidden rounded-3xl border border-[#D4AF6A]/45 bg-[linear-gradient(180deg,#160F1C,#0B0711)] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9),0_0_40px_-12px_rgba(212,175,106,0.45)]"
+      >
+        <div className="relative aspect-[4/5] w-full bg-ink-800">
+          <Photo profile={p} className="size-full object-cover" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(0deg,#0B0711,transparent)]" />
+          <button
+            onClick={onClose}
+            aria-label={t('close')}
+            className="absolute end-3 top-3 grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm"
+          >
+            ✕
+          </button>
+          <div className="absolute inset-x-0 bottom-0 px-5 pb-3">
+            <p className="text-[24px] font-bold leading-tight text-white">
+              {l(p.name)}, {p.age}
+            </p>
+            <p className={`mt-1 flex items-center gap-1.5 text-[13.5px] font-semibold ${status.kind === 'online' ? 'text-[#4ADE80]' : 'text-ivory-dim'}`}>
+              <StatusMark status={status} />
+              {statusText}
+            </p>
+          </div>
+        </div>
+        <div className="px-5 pb-5 pt-2">
+          <p className="text-[14px] leading-snug text-ivory-soft">{message ?? l(p.bio)}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              onClick={() => canCall && onCall(p)}
+              disabled={!canCall}
+              title={canCall ? undefined : t('opensAtShort', { start: START_LABEL })}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#D4AF6A]/60 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-[13px] font-bold text-[#F3E6CC] transition active:scale-[0.98] disabled:opacity-50"
+            >
+              <CameraIcon /> {t('quickVideoDate')}
+            </button>
+            <button
+              onClick={() => onInvite(p)}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-[13px] font-bold text-white transition active:scale-[0.98]"
+            >
+              ✨ {t('previewInvite')}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

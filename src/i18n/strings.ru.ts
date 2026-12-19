@@ -33,6 +33,7 @@ export const ru: Record<StringKey, string> = {
   onlineMore: '+{n} ещё онлайн поблизости',
   onlineJustIn: 'Только что онлайн',
   onlineMessages: 'Сообщения',
+  previewInvite: "Пригласить",
   sharedNote: "Видно всем в VibeSpot сегодня · истекает в 05:00",
   reportPost: "Пожаловаться",
   reportedThanks: "Жалоба отправлена — спасибо",

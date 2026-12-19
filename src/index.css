@@ -286,8 +286,24 @@
   30% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 2px rgba(212, 175, 106, 0.85), 0 0 26px 4px rgba(212, 175, 106, 0.55); }
   100% { box-shadow: 0 0 0 0 rgba(212, 175, 106, 0), 0 0 0 0 rgba(212, 175, 106, 0); }
 }
+/* Avatar row newcomer: smooth fade + scale in */
+.row-pop-in {
+  animation: row-pop-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+@keyframes row-pop-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* Avatar preview lightbox */
+.preview-pop {
+  animation: preview-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes preview-pop {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .online-in { animation: none; }
+  .online-in, .row-pop-in, .preview-pop { animation: none; }
 }
 
 /* Connecting overlay: golden audio-wave bars */

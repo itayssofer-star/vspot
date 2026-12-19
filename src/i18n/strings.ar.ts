@@ -33,6 +33,7 @@ export const ar: Record<StringKey, string> = {
   onlineMore: '+{n} متصلون آخرون في المنطقة',
   onlineJustIn: 'اتصل الآن',
   onlineMessages: 'الرسائل',
+  previewInvite: "دعوة لموعد",
   sharedNote: "مرئية لجميع مستخدمي VibeSpot الليلة · تنتهي في 05:00",
   reportPost: "إبلاغ",
   reportedThanks: "تم الإبلاغ — شكرًا",
