@@ -4,6 +4,8 @@ import { useApp } from '../../state/AppContext';
 import { Avatar } from '../../components/Avatar';
 import { ScrollRow } from '../../components/ScrollRow';
 import { LogoIcon } from '../../components/Logo';
+import { gameById } from '../../data/games';
+import { GameInviteSheet } from '../games/GamesView';
 import { profileById } from '../../data/profiles';
 import { spotById } from '../../data/spots';
 import { venueById } from '../../data/venues';
@@ -35,11 +37,14 @@ function TimerIcon() {
 /** Messages tab: active-matches strip + glass conversation cards with live-night countdown pills. */
 export function ChatList() {
   const { t, l, dir } = useI18n();
-  const { conversations, openChat, typing, setTab, prevTab } = useApp();
+  const { conversations, openChat, typing, setTab, prevTab, openGameInvites } = useApp();
+  const [inviteSheet, setInviteSheet] = useState<{ profileId: string; messageId: string } | null>(null);
   const now = useNow(15_000);
 
   const preview = (m: Message | undefined) => {
     if (!m) return '';
+    if (m.game) return `${gameById(m.game.gameId).emoji} ${t('gameInviteTitle')} · ${l(gameById(m.game.gameId).title)}`;
+    if (m.call) return `📞 ${t(m.call.kind === 'voice' ? 'callReqTitle_voice' : 'callReqTitle_video')}`;
     if (m.venueId) {
       const v = venueById(m.venueId);
       return `${v?.emoji ?? '🎟️'} ${v ? l(v.name) : ''}`;
@@ -124,7 +129,30 @@ export function ChatList() {
                     onClick={() => openChat(p.id)}
                     className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-[rgb(var(--c-surface)/0.6)] p-3.5 text-start shadow-[0_10px_30px_-20px_rgb(var(--c-pink)/0.6)] backdrop-blur-xl transition hover:border-pink/30 active:scale-[0.99]"
                   >
-                    <Avatar profile={p} size="ml" status />
+                    <span className="relative shrink-0">
+                      <Avatar profile={p} size="ml" status />
+                      {/* Game invite "chip" (like a poker chip / gift): tap to open the invite */}
+                      {openGameInvites[p.id] && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          aria-label={t('gameInviteTitle')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInviteSheet({ profileId: p.id, messageId: openGameInvites[p.id].messageId });
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.stopPropagation();
+                              setInviteSheet({ profileId: p.id, messageId: openGameInvites[p.id].messageId });
+                            }
+                          }}
+                          className="absolute -start-1.5 -top-1.5 grid size-7 place-items-center rounded-full border-2 border-dashed border-[#F6E3B8] bg-[radial-gradient(circle,#B7762F,#7A4E24)] text-[13px] shadow-[0_0_12px_rgba(212,175,106,0.8)] animate-pop"
+                        >
+                          {gameById(openGameInvites[p.id].gameId).emoji}
+                        </span>
+                      )}
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="truncate text-base font-bold text-white">{l(p.name)}</span>
@@ -167,6 +195,7 @@ export function ChatList() {
           </ul>
         )}
       </section>
+      {inviteSheet && <GameInviteSheet {...inviteSheet} onClose={() => setInviteSheet(null)} />}
     </div>
   );
 }

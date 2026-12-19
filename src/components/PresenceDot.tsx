@@ -2,12 +2,11 @@ import type { Presence } from '../types';
 import { useI18n } from '../i18n/I18nProvider';
 
 /**
- * Luxury 3-state status dot: warm bronze/gold = online now, clean white = seen in the last 3 days,
- * nothing at all = inactive for longer. A dark border keeps it readable on any photo.
+ * Status dot, never green: warm bronze/gold = online now, clean white = not online.
+ * A dark border keeps it readable on any photo.
  */
 export function PresenceDot({ presence, className = 'bottom-0 end-0 size-3' }: { presence: Presence; className?: string }) {
   const { t } = useI18n();
-  if (presence === 'inactive') return null;
   return (
     <span
       role="img"

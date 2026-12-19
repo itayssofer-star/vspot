@@ -10,6 +10,8 @@ import { MyDatesView } from './features/hub/MyDatesView';
 import { ChatsView } from './features/chat/ChatsView';
 import { CallsView } from './features/calls/CallsView';
 import { ActiveCallScreen } from './features/calls/ActiveCallScreen';
+import { GamesView } from './features/games/GamesView';
+import { GameScreen } from './features/games/GameScreen';
 import { PlacesView } from './features/places/PlacesView';
 import { IncomingInviteScreen } from './features/invite/IncomingInviteScreen';
 import { TimedChatScreen } from './features/invite/TimedChatScreen';
@@ -41,6 +43,7 @@ export default function App() {
       <main className={`flex-1 ${chatOpen ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         {tab === 'online' && <OnlineView />}
         {tab === 'hub' && <MyDatesView />}
+        {tab === 'games' && <GamesView />}
         {tab === 'dates' && <CallsView />}
         {tab === 'chats' && <ChatsView />}
         {tab === 'places' && <PlacesView />}
@@ -50,6 +53,7 @@ export default function App() {
       {timedChat && timedChatOpen && <TimedChatScreen />}
       {previewProfileId && <IncomingInviteScreen />}
       <ActiveCallScreen />
+      <GameScreen />
     </div>
   );
 }

@@ -5,6 +5,13 @@ import { useEveningStatus, type EveningStatus } from '../hooks/useEveningStatus'
 import { makeId, makePassCode } from '../utils/ids';
 import { usePersistentState } from '../hooks/usePersistentState';
 import type { L } from '../types';
+import type { GameId } from '../data/games';
+
+export interface ActiveGame {
+  profileId: string;
+  gameId: GameId;
+  messageId: string;
+}
 
 /** She must have replied this many times before calls unlock (my own messages don't count). */
 export const CALL_UNLOCK_REPLIES = 20;
@@ -67,6 +74,16 @@ interface AppValue {
   finishCall: (durationSec: number) => void;
   callHistory: CallRecord[];
 
+  /** Send a game invite card into the chat with this person; returns the message id. */
+  sendGameInvite: (profileId: string, gameId: GameId) => string;
+  /** She accepted (demo: simulated) → both enter the shared game window. */
+  acceptGame: (profileId: string, messageId: string) => void;
+  activeGame: ActiveGame | null;
+  /** Leave the game window; with a score the invite card is marked done. */
+  finishGame: (result?: { score: number; total: number }) => void;
+  /** Open, not finished game invite per person (for the chip on their avatar). */
+  openGameInvites: Record<string, { gameId: GameId; messageId: string; status: 'pending' | 'accepted' }>;
+
   passes: PerkPass[];
   addPass: (venueId: string, phone: string) => PerkPass;
   markPassUsed: (passId: string) => void;
@@ -92,6 +109,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [typing, setTyping] = useState<Record<string, boolean>>({});
   const [passes, setPasses] = useState<PerkPass[]>([]);
   const [activeCall, setActiveCall] = useState<ActiveCall | null>(null);
+  const [activeGame, setActiveGame] = useState<ActiveGame | null>(null);
   const [callHistory, setCallHistory] = usePersistentState<CallRecord[]>('callHistory', SEED_HISTORY);
 
   // Ref so delayed mock replies know whether the thread is open.
@@ -231,6 +249,48 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [patchMessage, setCallHistory],
   );
 
+  const sendGameInvite = useCallback<AppValue['sendGameInvite']>(
+    (profileId, gameId) => {
+      const id = makeId();
+      appendMessage(profileId, { id, from: 'me', at: Date.now(), game: { gameId, status: 'pending' } }, false);
+      return id;
+    },
+    [appendMessage],
+  );
+
+  const acceptGame = useCallback<AppValue['acceptGame']>(
+    (profileId, messageId) => {
+      const msg = conversationsRef.current[profileId]?.messages.find((m) => m.id === messageId);
+      if (!msg?.game) return;
+      const { gameId } = msg.game;
+      patchMessage(profileId, messageId, (m) => (m.game ? { ...m, game: { ...m.game, status: 'accepted' } } : m));
+      setActiveGame({ profileId, gameId, messageId });
+    },
+    [patchMessage],
+  );
+
+  const activeGameRef = useRef(activeGame);
+  activeGameRef.current = activeGame;
+  const finishGame = useCallback<AppValue['finishGame']>(
+    (result) => {
+      const g = activeGameRef.current;
+      if (g && result) {
+        patchMessage(g.profileId, g.messageId, (m) => (m.game ? { ...m, game: { ...m.game, status: 'done', score: result.score, total: result.total } } : m));
+      }
+      setActiveGame(null);
+    },
+    [patchMessage],
+  );
+
+  const openGameInvites = useMemo(() => {
+    const out: AppValue['openGameInvites'] = {};
+    for (const c of Object.values(conversations)) {
+      const m = [...c.messages].reverse().find((x) => x.game && x.game.status !== 'done');
+      if (m?.game) out[c.profileId] = { gameId: m.game.gameId, messageId: m.id, status: m.game.status as 'pending' | 'accepted' };
+    }
+    return out;
+  }, [conversations]);
+
   const unreadTotal = useMemo(
     () => Object.values(conversations).reduce((n, c) => n + c.unread, 0),
     [conversations],
@@ -258,6 +318,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     startCall,
     finishCall,
     callHistory,
+    sendGameInvite,
+    acceptGame,
+    activeGame,
+    finishGame,
+    openGameInvites,
     passes,
     addPass,
     markPassUsed,

@@ -73,6 +73,8 @@ export interface Message {
   venueId?: string;
   /** In-chat call request card (sent by me; the other person approves). */
   call?: { kind: CallKind; status: 'pending' | 'approved' | 'done' };
+  /** Game invite card (sent by me); she accepts, then both play a shared round. */
+  game?: { gameId: import('./data/games').GameId; status: 'pending' | 'accepted' | 'done'; score?: number; total?: number };
 }
 
 export type CallKind = 'voice' | 'video';
@@ -107,7 +109,7 @@ export interface PerkPass {
 }
 
 /** hub = "My dates" (V SPOT medallion tab); chats has no tab of its own (opened from Online / the hub). */
-export type Tab = 'hub' | 'dates' | 'places' | 'online' | 'chats';
+export type Tab = 'hub' | 'games' | 'dates' | 'places' | 'online' | 'chats';
 
 export type VideoSceneId = 'cafe' | 'beach' | 'horses' | 'sunset' | 'forest' | 'city' | 'lounge' | 'night' | 'travel';
 

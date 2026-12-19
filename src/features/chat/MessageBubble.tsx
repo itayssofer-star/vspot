@@ -4,11 +4,42 @@ import { useApp } from '../../state/AppContext';
 import { venueById } from '../../data/venues';
 import { profileById } from '../../data/profiles';
 import { PhoneIcon, VideoIcon } from '../../components/CallIcons';
+import { gameById } from '../../data/games';
+import { GameIcon } from '../games/GameIcons';
 import { formatClock } from '../../utils/format';
 
 export function MessageBubble({ message, profileId }: { message: Message; profileId: string }) {
   const { t, l } = useI18n();
-  const { setTab, startCall } = useApp();
+  const { setTab, startCall, acceptGame } = useApp();
+  if (message.game) {
+    const g = gameById(message.game.gameId);
+    const st = message.game.status;
+    const p = profileById(profileId);
+    const name = p ? l(p.name) : '';
+    return (
+      <div className="flex justify-end animate-fade-up">
+        <div className="w-[78%] rounded-2xl rounded-ee-sm border border-[#D4AF6A]/60 bg-[linear-gradient(180deg,rgba(122,78,36,0.45),rgba(30,18,10,0.85))] p-3 shadow-[0_0_18px_-8px_rgba(212,175,106,0.7)]">
+          <p className="flex items-center gap-2 text-sm font-bold text-white">
+            <GameIcon id={g.id} className="size-8 shrink-0" />
+            <span>
+              <span className="block text-[11px] font-semibold text-[#D4AF6A]">{t('gameInviteTitle')}</span>
+              {g.emoji} {l(g.title)}
+            </span>
+          </p>
+          <p className="mt-2 text-[13px] text-[#F0DDB4]">
+            {st === 'done' ? `🏆 ${t('gameDone', { score: message.game.score ?? 0, total: message.game.total ?? 5 })}` : st === 'accepted' ? t('gameAcceptedNote', { name }) : t('gameWaiting', { name })}
+          </p>
+          <button
+            onClick={() => acceptGame(profileId, message.id)}
+            className="mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#D4AF6A]/80 bg-[linear-gradient(180deg,#D4AF6A,#9C6B32)] text-[13px] font-bold text-[#1A0F06] active:scale-[0.98]"
+          >
+            🎮 {st === 'pending' ? t('enterGameDemo') : st === 'done' ? t('playAgain') : t('playNow')}
+          </button>
+          <p className="mt-1 text-end text-[10px] text-muted">{formatClock(message.at)}</p>
+        </div>
+      </div>
+    );
+  }
   if (message.call) {
     const { kind, status } = message.call;
     const p = profileById(profileId);

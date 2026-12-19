@@ -181,6 +181,13 @@ export function MyDatesView() {
         </div>
       </section>
 
+      {/* Approved calls & call history (the old Dates tab) */}
+      <button onClick={() => setTab('dates')} className={`${card} flex w-full items-center gap-3 p-3 text-start transition active:scale-[0.99]`}>
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#D4AF6A]/35 bg-[linear-gradient(160deg,#7A4E24,#3A2410)] text-lg">📞</span>
+        <span className="flex-1 text-[14.5px] font-semibold text-white">{t('callsShortcut')}</span>
+        <span aria-hidden className="text-gold rtl:rotate-180">›</span>
+      </button>
+
       <p className="flex items-center justify-center gap-2 rounded-xl border border-[#D4AF6A]/20 bg-[linear-gradient(90deg,rgba(58,36,16,0.15),rgba(122,78,36,0.3),rgba(58,36,16,0.15))] px-3 py-2 text-xs text-gold">
         ✓ {t('hubValid')}
       </p>
