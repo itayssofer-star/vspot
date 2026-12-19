@@ -9,6 +9,7 @@ import { SafeImg } from '../../components/SafeImg';
 import { avatarGradient } from '../../components/Avatar';
 import { START_LABEL, type DemoMode } from '../../hooks/useEveningStatus';
 import { PresenceDot } from '../../components/PresenceDot';
+import { ScrollRow } from '../../components/ScrollRow';
 import { presenceOf } from '../../utils/presence';
 import { formatDuration } from '../../utils/format';
 
@@ -23,9 +24,11 @@ const FADE_MS = 700;
 const GLOW_MS = 2200;
 
 const ENTRY = Object.fromEntries(ONLINE_FEED.map((e) => [e.profileId, e])) as Record<string, FeedEntry>;
-const ROW_INIT = ['noa', 'maya', 'tamar', 'omer', 'talia', 'roy', 'shira', 'alon', 'lia'];
+const ROW_INIT = ['noa', 'maya', 'daniel', 'tamar', 'omer', 'talia', 'ori', 'shira', 'alon', 'lia'];
 /** Everyone with a photo can appear in the avatar row (larger pool than the feed). */
-const ROW_POOL = PROFILES.filter((p) => p.photo && presenceOf(p) === 'online').map((p) => p.id);
+/** Online people plus a few recently active ones (white dot); a swap keeps the same kind, so the gold/white mix stays. */
+const ROW_POOL = PROFILES.filter((p) => p.photo && presenceOf(p) !== 'inactive').map((p) => p.id);
+const kindOf = (id: string) => presenceOf(profileById(id)!);
 const ONLINE: OnlineStatus = { kind: 'online' };
 const statusOf = (id: string) => ENTRY[id]?.status ?? ONLINE;
 const FEED_INIT = ['noa', 'maya', 'talia', 'roy', 'omer'];
@@ -87,10 +90,11 @@ export function OnlineView() {
     // Avatar row: one person out, one new person in (only once the newcomer's photo is ready)
     const swapRow = async () => {
       const current = rowRef.current;
-      const hidden = ROW_POOL.filter((id) => !current.some((x) => x.id === id));
+      const index = Math.floor(Math.random() * current.length);
+      const kind = kindOf(current[index].id);
+      const hidden = ROW_POOL.filter((id) => kindOf(id) === kind && !current.some((x) => x.id === id));
       const next = hidden.length ? profileById(pick(hidden)) : undefined;
       if (next?.photo && (await preload(next.photo)) && alive) {
-        const index = Math.floor(Math.random() * current.length);
         const id = next.id;
         setRow((r) => r.map((x, i) => (i === index ? { ...x, phase: 'leaving' } : x)));
         later(() => setRow((r) => r.map((x, i) => (i === index ? { id, phase: 'entering' } : x))), FADE_MS);
@@ -173,7 +177,7 @@ export function OnlineView() {
       </header>
 
       {/* Row of small round avatars (Messenger-style active row); tap → enlarged preview */}
-      <ul className="no-scrollbar relative mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <ScrollRow outerClassName="mt-3" className="gap-2 px-4 pb-1">
         {row.map((slot, i) => {
           const p = profileById(slot.id);
           if (!p) return null;
@@ -203,7 +207,7 @@ export function OnlineView() {
             </li>
           );
         })}
-      </ul>
+      </ScrollRow>
 
       {/* Segmented sub-tabs */}
       <div role="tablist" className="relative mx-4 mt-4 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-ink-900/80 p-1 text-[14px] font-semibold">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useApp } from '../../state/AppContext';
 import { Avatar } from '../../components/Avatar';
+import { ScrollRow } from '../../components/ScrollRow';
 import { profileById } from '../../data/profiles';
 import { spotById } from '../../data/spots';
 import { venueById } from '../../data/venues';
@@ -59,7 +60,7 @@ export function ChatList() {
           <h2 className="text-xl font-bold text-white">{t('activeMatches')}</h2>
           <span className="text-sm text-muted">{t('onlineNow')}</span>
         </div>
-        <ul className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto px-3.5 pb-1 pt-1">
+        <ScrollRow outerClassName="mt-2.5" className="gap-1.5 px-3.5 pb-1 pt-1" arrowTop={30}>
           {matches.map((p) => (
             <li key={p.id} className="shrink-0">
               <button onClick={() => openChat(p.id)} className="flex w-[60px] flex-col items-center gap-1 p-0.5">
@@ -68,7 +69,7 @@ export function ChatList() {
               </button>
             </li>
           ))}
-        </ul>
+        </ScrollRow>
       </section>
 
       {/* Conversations */}

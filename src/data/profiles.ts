@@ -66,7 +66,7 @@ export const PROFILES: Profile[] = [
     id: 'yael', name: { en: 'Yael', he: 'יעל' }, age: 33, gender: 'woman', spotId: 'jaffa', hue: 15,
     photo: '/profiles/yael.jpg',
     portrait: '/video/yael.jpg',
-    intents: ['drinks', 'deep'], distanceKm: 3.0, lastActiveMin: 0,
+    intents: ['drinks', 'deep'], distanceKm: 3.0, lastActiveMin: 900,
     bio: { en: 'Lawyer who would rather be a sailor.', he: 'עורכת דין שהייתה מעדיפה להיות מלחית.' },
     prompt: { key: 'tonight', answer: { en: 'Live music and a long conversation.', he: 'מוזיקה חיה ושיחה ארוכה.' } },
   },
