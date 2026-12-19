@@ -301,3 +301,16 @@
 @media (prefers-reduced-motion: reduce) {
   .conn-wave { animation: none; }
 }
+
+/* Online: the "someone new just came online" divider flares when a newcomer arrives */
+.online-banner-pulse {
+  animation: online-banner-pulse 2.2s ease-out both;
+}
+@keyframes online-banner-pulse {
+  0% { filter: brightness(1); }
+  25% { filter: brightness(1.6) drop-shadow(0 0 12px rgba(212, 175, 106, 0.8)); }
+  100% { filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .online-banner-pulse { animation: none; }
+}
