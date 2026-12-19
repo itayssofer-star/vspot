@@ -34,7 +34,7 @@ export function OnlineStrip() {
             <button key={p.id} onClick={() => setSelectedId(p.id)} className="flex w-16 shrink-0 flex-col items-center gap-1">
               <span className="relative rounded-full neon-gradient p-0.5">
                 <span className="block rounded-full bg-ink-900 p-0.5">
-                  <Avatar profile={p} size="md" online />
+                  <Avatar profile={p} size="md" status />
                 </span>
                 {invite && <InviteStatusBadge status={invite.status} className="absolute -end-1 -top-1" />}
               </span>

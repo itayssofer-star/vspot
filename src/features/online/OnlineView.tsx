@@ -4,12 +4,12 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useApp } from '../../state/AppContext';
 import { PROFILES, profileById } from '../../data/profiles';
 import { ONLINE_FEED, type FeedEntry, type OnlineStatus } from '../../data/onlineFeed';
-import { InvitePickerSheet } from '../invite/InvitePickerSheet';
-import { LiveDateFlow } from '../dates/LiveDateFlow';
 import { HangoutsFeed } from './HangoutsFeed';
 import { SafeImg } from '../../components/SafeImg';
 import { avatarGradient } from '../../components/Avatar';
 import { START_LABEL, type DemoMode } from '../../hooks/useEveningStatus';
+import { PresenceDot } from '../../components/PresenceDot';
+import { presenceOf } from '../../utils/presence';
 import { formatDuration } from '../../utils/format';
 
 const FEED_SIZE = 5;
@@ -25,12 +25,11 @@ const GLOW_MS = 2200;
 const ENTRY = Object.fromEntries(ONLINE_FEED.map((e) => [e.profileId, e])) as Record<string, FeedEntry>;
 const ROW_INIT = ['noa', 'maya', 'tamar', 'omer', 'talia', 'roy', 'shira', 'alon', 'lia'];
 /** Everyone with a photo can appear in the avatar row (larger pool than the feed). */
-const ROW_POOL = PROFILES.filter((p) => p.photo).map((p) => p.id);
+const ROW_POOL = PROFILES.filter((p) => p.photo && presenceOf(p) === 'online').map((p) => p.id);
 const ONLINE: OnlineStatus = { kind: 'online' };
 const statusOf = (id: string) => ENTRY[id]?.status ?? ONLINE;
 const FEED_INIT = ['noa', 'maya', 'talia', 'roy', 'omer'];
 const MODE_KEY = { auto: 'demoAuto', live: 'demoLive', off: 'demoOff' } as const satisfies Record<DemoMode, string>;
-const GREEN = '#34C759';
 
 interface Slot {
   id: string;
@@ -66,10 +65,8 @@ export function OnlineView() {
   const [feed, setFeed] = useState<string[]>(FEED_INIT);
   const [justJoined, setJustJoined] = useState<string | null>(null);
   const [bannerTick, setBannerTick] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Tapped avatar in the top row → enlarged photo preview. */
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const [calling, setCalling] = useState<Profile | null>(null);
   /** Sub-tab under the avatar row: live people vs. tonight's hangouts & guestlists. */
   const [sub, setSub] = useState<'online' | 'hangouts'>('online');
   const rowRef = useRef(row);
@@ -123,21 +120,6 @@ export function OnlineView() {
       timers.forEach(clearTimeout);
     };
   }, []);
-
-  if (calling) {
-    return (
-      <LiveDateFlow
-        key={calling.id}
-        profile={calling}
-        onClose={() => setCalling(null)}
-        onMessage={() => {
-          const id = calling.id;
-          setCalling(null);
-          openChat(id);
-        }}
-      />
-    );
-  }
 
   const statusText = (p: Profile, s: OnlineStatus) =>
     s.kind === 'online' ? t(`onlineStatus_${p.gender}`) : s.kind === 'at' ? t('onlineAt', { venue: s.venue }) : t('onlineOnTheWay');
@@ -212,7 +194,7 @@ export function OnlineView() {
                   <span className="block size-full overflow-hidden rounded-full bg-ink-800 ring-[1.5px] ring-ink-950">
                     <Photo profile={p} className="size-full object-cover" />
                   </span>
-                  <span className="absolute bottom-0 end-0 size-[13px] rounded-full ring-2 ring-ink-950" style={{ background: GREEN }} />
+                  <PresenceDot presence={presenceOf(p)} className="bottom-0 end-0 size-[13px]" />
                 </span>
                 <span className="mt-1 w-full truncate text-center text-[11.5px] font-semibold leading-tight text-ivory-dim">
                   {l(p.name)}, {p.age}
@@ -272,8 +254,8 @@ export function OnlineView() {
                   <div
                     role="button"
                     tabIndex={0}
-                    onClick={() => setSelectedId(p.id)}
-                    onKeyDown={(ev) => ev.key === 'Enter' && setSelectedId(p.id)}
+                    onClick={() => setPreviewId(p.id)}
+                    onKeyDown={(ev) => ev.key === 'Enter' && setPreviewId(p.id)}
                     className="flex cursor-pointer items-stretch gap-3.5 rounded-2xl border border-white/[0.09] bg-[linear-gradient(180deg,rgba(30,24,32,0.9),rgba(16,12,20,0.95))] p-3.5 shadow-[0_10px_28px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.04)]"
                   >
                     {/* Photo (start side: right in Hebrew / Arabic) */}
@@ -287,16 +269,16 @@ export function OnlineView() {
                       >
                         <Photo profile={p} className={`size-full object-cover ${round ? 'rounded-full' : ''}`} />
                       </span>
-                      <span className="absolute -bottom-0.5 -end-0.5 size-[15px] rounded-full ring-[2.5px] ring-[#15101A]" style={{ background: GREEN }} />
+                      <PresenceDot presence={presenceOf(p)} className="-bottom-0.5 -end-0.5 size-[15px]" />
                     </span>
 
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex min-w-0 items-center gap-1.5 text-[16.5px] font-bold leading-tight text-white">
                         <span className="shrink-0">{l(p.name)}</span>
                         <span className="text-muted">•</span>
-                        <span className={`truncate ${online ? 'text-[#4ADE80]' : 'font-semibold text-ivory-dim'}`}>{statusText(p, e.status)}</span>
+                        <span className={`truncate ${online ? 'text-[#E5C17B]' : 'font-semibold text-ivory-dim'}`}>{statusText(p, e.status)}</span>
                         {online && i === 0 && <span className="shrink-0 text-[#E5C17B]">✨</span>}
-                        {online && i > 0 && <span className="size-2 shrink-0 rounded-full" style={{ background: GREEN }} />}
+                        {online && i > 0 && <span className="size-2 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#F6E7C1,#D4AF6A_45%,#9C6B32)]" />}
                         {e.status.kind === 'at' && <span className="shrink-0">{e.status.emoji}</span>}
                       </span>
                       <span className="mt-1 truncate text-[14px] text-ivory-dim">{l(e.message)}</span>
@@ -305,14 +287,12 @@ export function OnlineView() {
                         <button
                           onClick={(ev) => {
                             ev.stopPropagation();
-                            if (evening.isActive) setCalling(p);
+                            openChat(p.id);
                           }}
-                          disabled={!evening.isActive}
-                          title={evening.isActive ? undefined : t('opensAtShort', { start: START_LABEL })}
-                          className="flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-[12.5px] font-bold text-white transition hover:border-[#D4AF6A]/60 active:scale-95 disabled:opacity-50"
+                          className="flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-[12.5px] font-bold text-white transition hover:border-[#D4AF6A]/60 active:scale-95"
                         >
-                          {e.status.kind === 'at' ? <ChatIcon /> : <CameraIcon />}
-                          {t('quickVideoDate')}
+                          <ChatIcon />
+                          {t('sendMessageBtn')}
                         </button>
                         <span className="truncate text-[12px] text-muted">
                           {i === 0 ? t('contactedAgo') : e.status.kind === 'at' ? t(`onlineStatus_${p.gender}`) : ''}
@@ -327,22 +307,16 @@ export function OnlineView() {
         </>
       )}
 
-      <InvitePickerSheet profileId={selectedId} onClose={() => setSelectedId(null)} />
       {previewId && (
         <AvatarPreview
           profile={profileById(previewId)!}
           statusText={statusText(profileById(previewId)!, statusOf(previewId))}
           status={statusOf(previewId)}
           message={ENTRY[previewId] ? l(ENTRY[previewId].message) : undefined}
-          canCall={evening.isActive}
           onClose={() => setPreviewId(null)}
-          onCall={(p) => {
+          onMessage={(p) => {
             setPreviewId(null);
-            setCalling(p);
-          }}
-          onInvite={(p) => {
-            setPreviewId(null);
-            setSelectedId(p.id);
+            openChat(p.id);
           }}
         />
       )}
@@ -356,19 +330,15 @@ function AvatarPreview({
   status,
   statusText,
   message,
-  canCall,
   onClose,
-  onCall,
-  onInvite,
+  onMessage,
 }: {
   profile: Profile;
   status: OnlineStatus;
   statusText: string;
   message?: string;
-  canCall: boolean;
   onClose: () => void;
-  onCall: (p: Profile) => void;
-  onInvite: (p: Profile) => void;
+  onMessage: (p: Profile) => void;
 }) {
   const { t, l, dir } = useI18n();
   useEffect(() => {
@@ -403,7 +373,7 @@ function AvatarPreview({
             <p className="text-[24px] font-bold leading-tight text-white">
               {l(p.name)}, {p.age}
             </p>
-            <p className={`mt-1 flex items-center gap-1.5 text-[13.5px] font-semibold ${status.kind === 'online' ? 'text-[#4ADE80]' : 'text-ivory-dim'}`}>
+            <p className={`mt-1 flex items-center gap-1.5 text-[13.5px] font-semibold ${status.kind === 'online' ? 'text-[#E5C17B]' : 'text-ivory-dim'}`}>
               <StatusMark status={status} />
               {statusText}
             </p>
@@ -411,22 +381,13 @@ function AvatarPreview({
         </div>
         <div className="px-5 pb-5 pt-2">
           <p className="text-[14px] leading-snug text-ivory-soft">{message ?? l(p.bio)}</p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              onClick={() => canCall && onCall(p)}
-              disabled={!canCall}
-              title={canCall ? undefined : t('opensAtShort', { start: START_LABEL })}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#D4AF6A]/60 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-[13px] font-bold text-[#F3E6CC] transition active:scale-[0.98] disabled:opacity-50"
-            >
-              <CameraIcon /> {t('quickVideoDate')}
-            </button>
-            <button
-              onClick={() => onInvite(p)}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-[13px] font-bold text-white transition active:scale-[0.98]"
-            >
-              ✨ {t('previewInvite')}
-            </button>
-          </div>
+          {/* Messaging first: calls unlock inside the chat after 20 replies from them */}
+          <button
+            onClick={() => onMessage(p)}
+            className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D4AF6A]/60 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-[14px] font-bold text-[#F3E6CC] shadow-[0_0_14px_-4px_rgba(212,175,106,0.6)] transition active:scale-[0.98]"
+          >
+            <ChatIcon /> {t('sendMessageBtn')}
+          </button>
         </div>
       </div>
     </div>
@@ -450,17 +411,11 @@ function Photo({ profile, className }: { profile: Profile; className: string }) 
 }
 
 function StatusMark({ status }: { status: OnlineStatus }) {
-  if (status.kind === 'online') return <span className="size-[7px] shrink-0 rounded-full" style={{ background: GREEN }} />;
+  if (status.kind === 'online') return <span className="size-[7px] shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#F6E7C1,#D4AF6A_45%,#9C6B32)]" />;
   if (status.kind === 'at') return <span className="shrink-0 text-[10px]">📍</span>;
   return <span className="shrink-0 text-[10px] text-[#E5C17B]">➜</span>;
 }
 
-const CameraIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-4 text-ivory-dim" fill="currentColor" aria-hidden>
-    <rect x="2.5" y="6.5" width="13" height="11" rx="2.5" />
-    <path d="m16.5 10.5 5-3v9l-5-3Z" />
-  </svg>
-);
 const ChatIcon = () => (
   <svg viewBox="0 0 24 24" className="size-4 text-ivory-dim" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
     <path d="M12 4.5c4.7 0 8 3 8 6.8s-3.3 6.8-8 6.8c-.9 0-1.8-.1-2.6-.3L5 19.5l1.2-3.3C4.8 14.9 4 13.2 4 11.3 4 7.5 7.3 4.5 12 4.5Z" strokeLinejoin="round" />

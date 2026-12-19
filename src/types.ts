@@ -71,7 +71,23 @@ export interface Message {
   textL?: L;
   /** Attached date-perk suggestion. */
   venueId?: string;
+  /** In-chat call request card (sent by me; the other person approves). */
+  call?: { kind: CallKind; status: 'pending' | 'approved' | 'done' };
 }
+
+export type CallKind = 'voice' | 'video';
+
+/** A finished voice / video call, for the Calls tab history. */
+export interface CallRecord {
+  id: string;
+  profileId: string;
+  kind: CallKind;
+  startedAt: number;
+  durationSec: number;
+}
+
+/** online: active now (≤5 min) · recent: seen in the last 3 days · inactive: longer (no dot). */
+export type Presence = 'online' | 'recent' | 'inactive';
 
 export interface Conversation {
   profileId: string;

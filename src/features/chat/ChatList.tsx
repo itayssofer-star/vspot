@@ -59,12 +59,12 @@ export function ChatList() {
           <h2 className="text-xl font-bold text-white">{t('activeMatches')}</h2>
           <span className="text-sm text-muted">{t('onlineNow')}</span>
         </div>
-        <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-3 pb-1 pt-1">
+        <ul className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto px-3.5 pb-1 pt-1">
           {matches.map((p) => (
             <li key={p.id} className="shrink-0">
-              <button onClick={() => openChat(p.id)} className="flex w-[74px] flex-col items-center gap-2 p-1">
-                <Avatar profile={p} size="match" glow online={p.lastActiveMin === 0} />
-                <span className="w-full truncate text-center text-[13px] font-medium text-ivory-dim">{l(p.name)}</span>
+              <button onClick={() => openChat(p.id)} className="flex w-[60px] flex-col items-center gap-1 p-0.5">
+                <Avatar profile={p} size="compact" glow status />
+                <span className="w-full truncate text-center text-xs font-medium text-ivory-dim">{l(p.name)}</span>
               </button>
             </li>
           ))}
@@ -103,7 +103,7 @@ export function ChatList() {
                     onClick={() => openChat(p.id)}
                     className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-[rgb(var(--c-surface)/0.6)] p-3.5 text-start shadow-[0_10px_30px_-20px_rgb(var(--c-pink)/0.6)] backdrop-blur-xl transition hover:border-pink/30 active:scale-[0.99]"
                   >
-                    <Avatar profile={p} size="ml" online={p.lastActiveMin === 0} />
+                    <Avatar profile={p} size="ml" status />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="truncate text-base font-bold text-white">{l(p.name)}</span>

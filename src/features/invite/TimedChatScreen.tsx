@@ -60,7 +60,7 @@ export function TimedChatScreen() {
               <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <Avatar profile={profile} size="sm" online />
+          <Avatar profile={profile} size="sm" status />
           <div className="min-w-0 flex-1">
             <p className="font-semibold leading-tight">{l(profile.name)}</p>
             <p className="truncate text-xs text-muted">
@@ -109,7 +109,7 @@ export function TimedChatScreen() {
           ⏱ {t('timedChat')} · {dt.emoji} {l(dt.short)}
         </p>
         {messages.map((m) => (
-          <MessageBubble key={m.id} message={m} />
+          <MessageBubble key={m.id} message={m} profileId={profileId} />
         ))}
         {isTyping && (
           <div className="flex">

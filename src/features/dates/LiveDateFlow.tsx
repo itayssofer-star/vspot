@@ -10,11 +10,11 @@ import { ConnectingOverlay } from './ConnectingOverlay';
  * ringing → live call (portrait + your camera PiP, timer, yes/no + place picker) → "you have a date" confirmation.
  */
 
-const RING_MS = 2800;
+export const RING_MS = 2800;
 /** Video date length: 15:00 countdown. */
 const CALL_SECONDS = 15 * 60;
 /** "She answered — connecting…" overlay between ringing and the live call. */
-const CONNECT_MS = 2600;
+export const CONNECT_MS = 2600;
 
 type PlaceOption = {
   id: 'cafe' | 'wine' | 'dinner';

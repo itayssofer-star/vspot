@@ -177,7 +177,7 @@ export function HangoutsFeed() {
                   aria-pressed={c.iAmGoing}
                   className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[13px] font-bold transition active:scale-[0.98] ${
                     c.iAmGoing
-                      ? 'border border-[#4ADE80]/50 bg-[#4ADE80]/10 text-[#86EFAC]'
+                      ? 'border border-[#D4AF6A]/70 bg-[#D4AF6A]/15 text-[#F6E3B8]'
                       : 'border border-[#D4AF6A]/60 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-[#F3E6CC] shadow-[0_0_12px_-4px_rgba(212,175,106,0.6)]'
                   }`}
                 >

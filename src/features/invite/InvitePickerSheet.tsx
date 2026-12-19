@@ -33,7 +33,7 @@ export function InvitePickerSheet({ profileId, onClose }: { profileId: string | 
   return (
     <BottomSheet open onClose={onClose}>
       <div className="flex items-center gap-3">
-        <Avatar profile={profile} online />
+        <Avatar profile={profile} status />
         <div className="min-w-0 flex-1">
           <p className="font-bold">
             {name}, {profile.age}

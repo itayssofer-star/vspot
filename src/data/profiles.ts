@@ -27,7 +27,7 @@ export const PROFILES: Profile[] = [
   {
     id: 'daniel', name: { en: 'Daniel', he: 'דניאל' }, age: 29, gender: 'man', spotId: 'jaffa', hue: 30,
     photo: '/profiles/daniel.jpg',
-    intents: ['deep', 'drinks'], distanceKm: 3.2, lastActiveMin: 6,
+    intents: ['deep', 'drinks'], distanceKm: 3.2, lastActiveMin: 300,
     bio: { en: 'Architect. Old buildings and natural wine.', he: 'אדריכל. בניינים ישנים ויין טבעי.' },
     prompt: { key: 'ideal', answer: { en: 'Walking the port, then a glass of something orange.', he: 'הליכה בנמל ואז כוס של משהו כתום.' } },
   },
@@ -58,7 +58,7 @@ export const PROFILES: Profile[] = [
     id: 'ori', name: { en: 'Ori', he: 'אורי' }, age: 27, gender: 'nonbinary', spotId: 'florentin', hue: 260,
     photo: '/profiles/ori.jpg',
     portrait: '/video/ori.jpg',
-    intents: ['dance', 'chat'], distanceKm: 1.5, lastActiveMin: 2,
+    intents: ['dance', 'chat'], distanceKm: 1.5, lastActiveMin: 1800,
     bio: { en: 'Illustrator. I sketch strangers (with permission).', he: 'מאייר/ת. מצייר/ת זרים (ברשות).' },
     prompt: { key: 'askMe', answer: { en: 'The mural I painted on this street.', he: 'ציור הקיר שציירתי ברחוב הזה.' } },
   },
@@ -128,7 +128,7 @@ export const PROFILES: Profile[] = [
   {
     id: 'tomer', name: { en: 'Tomer', he: 'תומר' }, age: 31, gender: 'man', spotId: 'levinsky', hue: 120,
     photo: '/profiles/tomer.jpg',
-    intents: ['drinks', 'deep'], distanceKm: 2.4, lastActiveMin: 4,
+    intents: ['drinks', 'deep'], distanceKm: 2.4, lastActiveMin: 6000,
     bio: { en: 'Brewery owner. Will absolutely talk about hops.', he: 'בעלים של מבשלת בירה. בהחלט אדבר על כשות.' },
     prompt: { key: 'askMe', answer: { en: 'The best hidden bars on Levinsky.', he: 'הברים הנסתרים הכי טובים בלוינסקי.' } },
   },

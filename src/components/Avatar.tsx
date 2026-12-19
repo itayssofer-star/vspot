@@ -1,8 +1,10 @@
 import type { Profile } from '../types';
+import { presenceOf } from '../utils/presence';
+import { PresenceDot } from './PresenceDot';
 import { useI18n } from '../i18n/I18nProvider';
 import { SafeImg } from './SafeImg';
 
-const sizes = { sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 text-xl', match: 'size-[66px] text-2xl', lg: 'size-20 text-3xl' };
+const sizes = { compact: 'size-[52px] text-lg', sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 text-xl', match: 'size-[66px] text-2xl', lg: 'size-20 text-3xl' };
 
 /**
  * Squeeze the full 0–360 spectrum into the active theme's band (--av-h0 … +--av-span, set in index.css):
@@ -22,12 +24,13 @@ export function avatarGradient(hue: number) {
 export function Avatar({
   profile,
   size = 'md',
-  online,
+  status,
   glow,
 }: {
   profile: Profile;
   size?: keyof typeof sizes;
-  online?: boolean;
+  /** Show the 3-state presence dot (gold online / white recent / none inactive). */
+  status?: boolean;
   /** Champagne-bronze ring with a soft glow (active matches). */
   glow?: boolean;
 }) {
@@ -50,9 +53,7 @@ export function Avatar({
       ) : (
         initial
       )}
-      {online && (
-        <span className="absolute bottom-0 end-0 size-3 rounded-full bg-gold shadow-[0_0_8px_rgb(var(--c-pink)/0.9)] ring-2 ring-ink-900" />
-      )}
+      {status && <PresenceDot presence={presenceOf(profile)} />}
     </div>
   );
 }

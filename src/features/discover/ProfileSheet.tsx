@@ -22,7 +22,7 @@ export function ProfileSheet({ profile, onClose }: { profile: Profile | null; on
   return (
     <BottomSheet open onClose={onClose}>
       <div className="flex items-center gap-4">
-        <Avatar profile={profile} size="lg" online={profile.lastActiveMin === 0} />
+        <Avatar profile={profile} size="lg" status />
         <div>
           <h2 className="text-xl font-bold">
             {l(profile.name)}, {profile.age}

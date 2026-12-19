@@ -1,8 +1,39 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Conversation, Message, PerkPass, Tab } from '../types';
+import type { CallKind, CallRecord, Conversation, Message, PerkPass, Tab } from '../types';
 import { MOCK_REPLIES, SEED_CONVERSATIONS } from '../data/chat';
 import { useEveningStatus, type EveningStatus } from '../hooks/useEveningStatus';
 import { makeId, makePassCode } from '../utils/ids';
+import { usePersistentState } from '../hooks/usePersistentState';
+import type { L } from '../types';
+
+/** She must have replied this many times before calls unlock (my own messages don't count). */
+export const CALL_UNLOCK_REPLIES = 20;
+
+/** Her text replies in a thread (call-request cards don't count). */
+export const repliesFrom = (conv: Conversation | undefined) =>
+  conv ? conv.messages.filter((m) => m.from === 'them' && !m.call).length : 0;
+
+export interface ApprovedCall {
+  profileId: string;
+  messageId: string;
+  kind: CallKind;
+  at: number;
+}
+
+export interface ActiveCall {
+  profileId: string;
+  kind: CallKind;
+  messageId: string;
+}
+
+const APPROVED_REPLY: L = { en: 'Sure, approved! Call me 😊', he: 'בשמחה, אישרתי! תתקשר/י 😊', ar: 'بكل سرور، وافقت! اتصل بي 😊', ru: 'С радостью, одобрила! Звони 😊' };
+
+const hoursAgo = (h: number) => Date.now() - h * 3_600_000;
+/** A couple of past calls so the history isn't empty on first launch (demo). */
+const SEED_HISTORY: CallRecord[] = [
+  { id: 'c-seed-1', profileId: 'talia', kind: 'video', startedAt: hoursAgo(26), durationSec: 14 * 60 + 12 },
+  { id: 'c-seed-2', profileId: 'roy', kind: 'voice', startedAt: hoursAgo(50), durationSec: 6 * 60 + 41 },
+];
 
 interface AppValue {
   evening: EveningStatus;
@@ -24,6 +55,16 @@ interface AppValue {
   markRead: (profileId: string) => void;
   unreadTotal: number;
 
+  /** Send an in-chat call request card; the other person approves it (simulated). */
+  requestCall: (profileId: string, kind: CallKind) => void;
+  /** Approved requests not yet used, newest first (Calls tab). */
+  approvedCalls: ApprovedCall[];
+  activeCall: ActiveCall | null;
+  startCall: (call: ActiveCall) => void;
+  /** End the active call; logs it to history. */
+  finishCall: (durationSec: number) => void;
+  callHistory: CallRecord[];
+
   passes: PerkPass[];
   addPass: (venueId: string, phone: string) => PerkPass;
   markPassUsed: (passId: string) => void;
@@ -41,6 +82,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [typing, setTyping] = useState<Record<string, boolean>>({});
   const [passes, setPasses] = useState<PerkPass[]>([]);
+  const [activeCall, setActiveCall] = useState<ActiveCall | null>(null);
+  const [callHistory, setCallHistory] = usePersistentState<CallRecord[]>('callHistory', SEED_HISTORY);
 
   // Ref so delayed mock replies know whether the thread is open.
   const activeChatRef = useRef(activeChatId);
@@ -125,6 +168,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const patchMessage = useCallback((profileId: string, messageId: string, patch: (m: Message) => Message) => {
+    setConversations((prev) => {
+      const conv = prev[profileId];
+      if (!conv) return prev;
+      return { ...prev, [profileId]: { ...conv, messages: conv.messages.map((m) => (m.id === messageId ? patch(m) : m)) } };
+    });
+  }, []);
+
+  const conversationsRef = useRef(conversations);
+  conversationsRef.current = conversations;
+
+  const requestCall = useCallback<AppValue['requestCall']>(
+    (profileId, kind) => {
+      const conv = conversationsRef.current[profileId];
+      // Gate: her replies, and at most one open request per chat
+      if (repliesFrom(conv) < CALL_UNLOCK_REPLIES) return;
+      if (conv?.messages.some((m) => m.call && m.call.status !== 'done')) return;
+      const id = makeId();
+      appendMessage(profileId, { id, from: 'me', at: Date.now(), call: { kind, status: 'pending' } }, false);
+      // Simulated: she sees the card and taps "Approve"
+      const delay = 2500 + Math.random() * 1500;
+      timers.current.push(
+        window.setTimeout(() => {
+          patchMessage(profileId, id, (m) => ({ ...m, call: { kind, status: 'approved' } }));
+          appendMessage(profileId, { id: makeId(), from: 'them', at: Date.now(), textL: APPROVED_REPLY }, activeChatRef.current !== profileId);
+        }, delay),
+      );
+    },
+    [appendMessage, patchMessage],
+  );
+
+  const approvedCalls = useMemo(
+    () =>
+      Object.values(conversations)
+        .flatMap((c) => c.messages.filter((m) => m.call?.status === 'approved').map((m) => ({ profileId: c.profileId, messageId: m.id, kind: m.call!.kind, at: m.at })))
+        .sort((a, b) => b.at - a.at),
+    [conversations],
+  );
+
+  const startCall = useCallback((call: ActiveCall) => setActiveCall(call), []);
+
+  const activeCallRef = useRef(activeCall);
+  activeCallRef.current = activeCall;
+  const finishCall = useCallback(
+    (durationSec: number) => {
+      const call = activeCallRef.current;
+      if (!call) return;
+      patchMessage(call.profileId, call.messageId, (m) => ({ ...m, call: { kind: call.kind, status: 'done' } }));
+      setCallHistory((h) => [{ id: makeId(), profileId: call.profileId, kind: call.kind, startedAt: Date.now() - durationSec * 1000, durationSec: Math.max(0, Math.round(durationSec)) }, ...h].slice(0, 50));
+      setActiveCall(null);
+    },
+    [patchMessage, setCallHistory],
+  );
+
   const unreadTotal = useMemo(
     () => Object.values(conversations).reduce((n, c) => n + c.unread, 0),
     [conversations],
@@ -145,6 +242,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     receiveMessage,
     markRead,
     unreadTotal,
+    requestCall,
+    approvedCalls,
+    activeCall,
+    startCall,
+    finishCall,
+    callHistory,
     passes,
     addPass,
     markPassUsed,

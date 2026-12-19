@@ -38,7 +38,7 @@ export function InviteProgress({ profile, stage, scene, onSceneChange, onAccepte
               <span className="absolute inset-0 rounded-full bg-gold/30 animate-ping-slow" style={{ animationDelay: '1.1s' }} />
             </>
           )}
-          <Avatar profile={profile} size="lg" online />
+          <Avatar profile={profile} size="lg" status />
           {stage === 'accepted' && (
             <span className="absolute -bottom-1 end-1 grid size-9 place-items-center rounded-full bg-gold text-lg font-black text-ink-950 ring-4 ring-ink-800 animate-pop">
               ✓
