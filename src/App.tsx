@@ -4,7 +4,9 @@ import { useDateFlow } from './state/DateFlowContext';
 import { StatusBar } from './components/StatusBar';
 import { BottomNav } from './components/BottomNav';
 import { OnboardingFlow } from './features/onboarding/OnboardingFlow';
-import { DiscoverView } from './features/discover/DiscoverView';
+import { useEffect } from 'react';
+import { OnlineView } from './features/online/OnlineView';
+import { MyDatesView } from './features/hub/MyDatesView';
 import { ChatsView } from './features/chat/ChatsView';
 import { DatesView } from './features/dates/DatesView';
 import { PlacesView } from './features/places/PlacesView';
@@ -14,10 +16,15 @@ import { TimedChatScreen } from './features/invite/TimedChatScreen';
 const shell = 'mx-auto flex h-dvh w-full max-w-md flex-col shadow-2xl ring-1 ring-[rgb(var(--c-line)/0.12)]';
 
 export default function App() {
-  const { tab, activeChatId } = useApp();
+  const { tab, setTab, activeChatId } = useApp();
   const { stage } = useMe();
   const { previewProfileId, timedChat, timedChatOpen } = useDateFlow();
   const chatOpen = tab === 'chats' && !!activeChatId;
+
+  // Splash → photo upgrade → always land on Online, so people are the first thing you see
+  useEffect(() => {
+    if (stage === 'app') setTab('online');
+  }, [stage, setTab]);
 
   if (stage !== 'app') {
     return (
@@ -31,7 +38,8 @@ export default function App() {
     <div className={`${shell} animate-fade-in`}>
       <StatusBar />
       <main className={`flex-1 ${chatOpen ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-        {tab === 'discover' && <DiscoverView />}
+        {tab === 'online' && <OnlineView />}
+        {tab === 'hub' && <MyDatesView />}
         {tab === 'dates' && <DatesView />}
         {tab === 'chats' && <ChatsView />}
         {tab === 'places' && <PlacesView />}

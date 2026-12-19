@@ -35,7 +35,7 @@ const seed = () => Object.fromEntries(SEED_CONVERSATIONS.map((c) => [c.profileId
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const evening = useEveningStatus();
-  const [tab, setTab] = useState<Tab>('discover');
+  const [tab, setTab] = useState<Tab>('online');
   const [checkedInSpotId, setCheckedInSpotId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Record<string, Conversation>>(seed);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);

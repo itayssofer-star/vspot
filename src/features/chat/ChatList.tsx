@@ -85,7 +85,7 @@ export function ChatList() {
         {list.length === 0 ? (
           <div className="mt-3 rounded-2xl glass-card p-6 text-center">
             <p className="text-sm text-muted">{t('noChats')}</p>
-            <button onClick={() => setTab('discover')} className="mt-4 rounded-xl btn-neon px-4 py-2 text-sm font-bold">
+            <button onClick={() => setTab('online')} className="mt-4 rounded-xl btn-neon px-4 py-2 text-sm font-bold">
               {t('findPeople')}
             </button>
           </div>

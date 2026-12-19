@@ -276,3 +276,16 @@
   color: transparent;
   filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 10px rgba(255, 246, 228, 0.32));
 }
+
+/* Online tab: a newly online person fades in with a soft gold glow pulse */
+.online-in {
+  animation: online-in 2.2s ease-out both;
+}
+@keyframes online-in {
+  0% { opacity: 0; transform: scale(0.94); box-shadow: 0 0 0 0 rgba(212, 175, 106, 0); }
+  30% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 2px rgba(212, 175, 106, 0.85), 0 0 26px 4px rgba(212, 175, 106, 0.55); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 175, 106, 0), 0 0 0 0 rgba(212, 175, 106, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .online-in { animation: none; }
+}

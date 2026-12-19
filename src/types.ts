@@ -87,7 +87,8 @@ export interface PerkPass {
   status: 'active' | 'used';
 }
 
-export type Tab = 'discover' | 'dates' | 'chats' | 'places';
+/** hub = "My dates" (V SPOT medallion tab); chats has no tab of its own (opened from Online / the hub). */
+export type Tab = 'hub' | 'dates' | 'places' | 'online' | 'chats';
 
 export type VideoSceneId = 'cafe' | 'beach' | 'horses' | 'sunset' | 'forest' | 'city' | 'lounge' | 'night' | 'travel';
 
