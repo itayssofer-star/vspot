@@ -48,7 +48,7 @@
       @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
       html { background: #06040a; }
       #boot-splash {
-        position: fixed; inset: 0; z-index: 1000; overflow: hidden;
+        position: fixed; inset: 0; z-index: 1000; overflow: hidden; height: 100vh; overscroll-behavior: none; touch-action: manipulation;
         display: flex; align-items: center; justify-content: center;
         background: #06040a;
         transition: opacity 0.85s ease, filter 0.85s ease, visibility 0.85s;
@@ -202,13 +202,14 @@
       }
       @keyframes bs-shimmer { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 0.9; transform: scale(1.2); } }
       @keyframes bs-breathe { 0%, 100% { border-color: rgba(212, 175, 106, 0.3); } 50% { border-color: rgba(212, 175, 106, 0.7); } }
-      @media (prefers-reduced-motion: reduce) {
-        #boot-splash *, #boot-splash *::before { animation: none !important; }
-        #boot-splash .emb { -webkit-mask-image: none; mask-image: none; }
-        #boot-splash .draw { stroke-dashoffset: 0; }
-        #boot-splash .amb, #boot-splash .pdot, #boot-splash .spark, #boot-splash .l, #boot-splash .live, #boot-splash .sweep, #boot-splash .title::before { opacity: 1; transform: none; }
-        #boot-splash .p { display: none; }
-        #boot-splash.is-leaving .lift { transform: none; }
+      /* Hold every animation at its first frame until the logo fonts are loaded and the page is actually visible
+         (mobile: slow font fetch / background preload would otherwise cut the timeline short). Deliberately no
+         prefers-reduced-motion override: Samsung power-saving reports "reduce" and the splash must still play. */
+      #boot-splash:not(.go) *, #boot-splash:not(.go) *::before, #boot-splash:not(.go) *::after { animation-play-state: paused !important; }
+      /* Android: 100vh includes the hidden URL bar; size to the visible viewport */
+      @supports (height: 1dvh) {
+        #boot-splash { height: 100dvh; }
+        #boot-splash .emb { width: min(42vw, 27dvh, 176px); }
       }
     </style>
   </head>
@@ -259,8 +260,9 @@
     </div>
     <script>
       (function () {
-        var T0 = performance.now();
-        function elapsed() { return (performance.now() - T0) / 1000; }
+        var T0 = null, started = false, startQ = [];
+        function elapsed() { return T0 === null ? 0 : (performance.now() - T0) / 1000; }
+        function onStart(fn) { if (started) fn(); else startQ.push(fn); }
 
         /* ---- Wordmark: letters gather from stardust one by one (same times drive the chimes) ---- */
         var WORD = 'VibeSpot';
@@ -305,10 +307,11 @@
           el.classList.add('is-leaving');
           setTimeout(function () { if (el) el.remove(); el = null; }, 900);
         }
-        setTimeout(function () { timeUp = true; hide(); }, 5000);
+        // The 5 s hold counts from when the animation actually starts
+        onStart(function () { setTimeout(function () { timeUp = true; hide(); }, 5000); });
         window.__appReady = function () { ready = true; hide(); };
         // Safety net: never trap the user behind the splash
-        setTimeout(function () { ready = true; hide(); }, 10000);
+        onStart(function () { setTimeout(function () { ready = true; hide(); }, 10000); });
 
         /* ---- Sound (Web Audio, no files): a warm ambient Fmaj9 pad + a crystal chime for every letter as it
            sparkles in, landing on a soft golden bloom when the word settles. Mobile browsers start audio only inside
@@ -399,7 +402,7 @@
             src.buffer = b; src.connect(ctx.destination); src.start(0);
           } catch (e) {}
           if (ctx.resume) ctx.resume();
-          render(elapsed());
+          onStart(function () { render(elapsed()); });
           done();
         }
         var events = ['touchend', 'click', 'keydown'];
@@ -407,11 +410,11 @@
 
         // Desktop browsers often allow it straight away
         if (ensureCtx()) {
-          if (ctx.state === 'running') { render(elapsed()); done(); }
-          else if (ctx.resume) ctx.resume().then(function () { if (!played && ctx.state === 'running') { render(elapsed()); done(); } }, function () {});
+          if (ctx.state === 'running') { onStart(function () { render(elapsed()); }); done(); }
+          else if (ctx.resume) ctx.resume().then(function () { if (!played && ctx.state === 'running') { onStart(function () { render(elapsed()); }); done(); } }, function () {});
         }
         // Still locked once the emblem has formed: invite a tap
-        setTimeout(function () { if (!played && tapHint) tapHint.classList.add('show'); }, 1800);
+        onStart(function () { setTimeout(function () { if (!played && tapHint) tapHint.classList.add('show'); }, 1800); });
 
         // Replay on demand (photo-upgrade "Sound on" line); called from a tap, so audio is allowed
         window.__playChime = function () {
@@ -420,6 +423,35 @@
           render(LETTER_AT[0]);
           if (!played) done();
         };
+
+        /* ---- Start: once the wordmark fonts are ready (max 2.5 s) and the tab is visible ---- */
+        function go() {
+          if (started) return;
+          started = true;
+          T0 = performance.now();
+          if (el) el.classList.add('go');
+          var q = startQ.splice(0);
+          for (var i = 0; i < q.length; i++) q[i]();
+        }
+        function whenVisible(fn) {
+          if (document.visibilityState !== 'hidden') return fn();
+          document.addEventListener('visibilitychange', function h() {
+            if (document.visibilityState === 'hidden') return;
+            document.removeEventListener('visibilitychange', h);
+            fn();
+          });
+        }
+        var fontsReady;
+        try {
+          fontsReady = Promise.all([
+            document.fonts.load('500 54px "Cormorant Garamond"', 'VibeSpot'),
+            document.fonts.load('600 12px "Heebo"', 'LIVE'),
+          ]);
+        } catch (e) { fontsReady = Promise.resolve(); }
+        Promise.race([fontsReady.catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
+          // Two frames so the first painted frame is frame 0 of the animation
+          whenVisible(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); });
+        });
       })();
     </script>
     <div id="root"></div>
