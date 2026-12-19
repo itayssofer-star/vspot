@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { useMe } from '../../state/MeContext';
+import { AiUpgradeBanner } from './AiUpgrade';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { L } from '../../types';
 import { usePersistentState } from '../../hooks/usePersistentState';
@@ -224,7 +225,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
 
       {/* Square 1:1 frame, thin champagne→gold edge with a warm glow */}
       <div
-        className="relative mt-[min(0.85rem,1.6dvh)] w-[min(300px,84%,max(27dvh,calc(100dvh-590px)))] shrink-0 rounded-[16px] p-px shadow-[10px_0_24px_-12px_rgba(212,175,106,0.6)]"
+        className="relative mt-[min(0.85rem,1.6dvh)] w-[min(290px,80%,max(22dvh,calc(100dvh-716px)))] shrink-0 rounded-[16px] p-px shadow-[10px_0_24px_-12px_rgba(212,175,106,0.6)]"
         style={{ background: src ? 'linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.1) 49%, #D9AE62 51%, #F0C77E 100%)' : 'rgba(229,193,123,0.35)' }}
       >
         <div
@@ -380,6 +381,9 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
           )}
         </div>
       </div>
+
+      {/* AI upgrade offer (payment placeholder) + before/after preview */}
+      <AiUpgradeBanner photo={src ?? photos.find(Boolean) ?? null} />
 
       {/* Look presets: horizontally scrollable pills (swipe / drag / wheel); edges fade so the next pill peeks in */}
       <div role="radiogroup" aria-label={l(TXT.title)} className="mt-[min(0.6rem,1.2dvh)] w-full max-w-[330px]">
