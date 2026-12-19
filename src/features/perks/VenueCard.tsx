@@ -20,7 +20,7 @@ export function VenueCard({ venue, hasPass, onGetPass, onShowPass, featured }: P
   return (
     <article
       className={`group animate-fade-up overflow-hidden rounded-2xl border bg-ink-900 ${
-        featured ? 'border-gold/45 shadow-[0_18px_50px_-20px_rgba(255,20,147,0.35)]' : 'border-ivory/[0.08]'
+        featured ? 'border-gold/45 shadow-[0_18px_50px_-20px_rgba(160,112,58,0.35)]' : 'border-ivory/[0.08]'
       }`}
     >
       {/* Banner photo with the venue facts laid over a bottom gradient */}

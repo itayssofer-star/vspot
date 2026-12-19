@@ -5,7 +5,7 @@ const sizes = { sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 tex
 
 /**
  * Squeeze the full 0–360 spectrum into the active theme's band (--av-h0 … +--av-span, set in index.css):
- * luxury = hot pink → coral → gold, violet = indigo → violet → orchid.
+ * Obsidian & amber theme: copper → amber → gold.
  * Every person keeps a distinct colour without leaving the palette. `shift` moves along the band (0–1).
  */
 export function themedHue(hue: number, shift = 0) {
@@ -15,7 +15,7 @@ export function themedHue(hue: number, shift = 0) {
 
 export function avatarGradient(hue: number) {
   const h = themedHue(hue);
-  return `linear-gradient(135deg, hsl(${h} 82% 58%), hsl(${h} 70% 26%))`;
+  return `linear-gradient(135deg, hsl(${h} 38% 40%), hsl(${h} 45% 14%))`;
 }
 
 export function Avatar({
@@ -27,12 +27,12 @@ export function Avatar({
   profile: Profile;
   size?: keyof typeof sizes;
   online?: boolean;
-  /** Neon-pink ring with a soft glow (active matches). */
+  /** Champagne-bronze ring with a soft glow (active matches). */
   glow?: boolean;
 }) {
   const { l } = useI18n();
   const ring = glow
-    ? 'ring-2 ring-pink shadow-[0_0_14px_rgb(var(--c-pink)/0.6)]'
+    ? 'ring-[1.5px] ring-gold/80 shadow-[0_0_12px_rgb(var(--c-pink)/0.55)]'
     : 'ring-2 ring-[rgb(var(--c-line)/0.27)] shadow-lg';
   return (
     <div className="relative shrink-0">

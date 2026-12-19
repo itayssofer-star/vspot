@@ -10,7 +10,7 @@ export function HeroImage({ src, className = '', position = 'center' }: { src: s
     <div
       aria-hidden
       className={`absolute inset-0 ${className}`}
-      style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 30%, #3a0f2a 0%, #16161c 55%, #0b0b0f 100%)' }}
+      style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 30%, #3a2610 0%, #110b18 55%, #06040a 100%)' }}
     >
       {!failed && (
         <img

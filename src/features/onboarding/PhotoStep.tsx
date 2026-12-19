@@ -1,29 +1,141 @@
-import { useEffect, useRef, useState } from 'react';
-import type { PolishPreset } from '../../types';
-import { useI18n } from '../../i18n/I18nProvider';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { useMe } from '../../state/MeContext';
-import { Logo } from '../../components/Logo';
-import { EveningGlow } from '../../components/EveningGlow';
-import { Sparkles } from '../../components/Sparkles';
-import { PolishedPhoto } from '../../components/PolishedPhoto';
-import { SAMPLE_PHOTO } from './samplePhoto';
+import { usePersistentState } from '../../hooks/usePersistentState';
 import { fileToDataUrl } from '../../utils/image';
 
-const PRESETS: PolishPreset[] = ['natural', 'golden', 'neon'];
 const POLISH_MS = 1300;
 
+/* Obsidian-noir + warm gold palette for this screen only. */
+/** Slider thumbs: deeper warm champagne-gold. */
+const THUMB = '#D4AF6A';
+
+type Tune = { light: number; blur: number; warm: number };
+const DEFAULT_TUNE: Tune = { light: 55, blur: 24, warm: 50 };
+
+type Prefs = { saveToProfile: boolean; autoInDates: boolean };
+const DEFAULT_PREFS: Prefs = { saveToProfile: true, autoInDates: true };
+
+/** This screen is always Hebrew / RTL, matching the owner's reference layout 1:1. */
+const HE = {
+  title: 'שדרוג התמונה שלך',
+  sub: 'עיבוד תאורת ערב אוטומטי למראה מחמיא',
+  before: 'לפני',
+  after: 'אחרי',
+  polishing: 'מלטשים את התמונה…',
+  upload: 'העלו או צלמו תמונה',
+  uploadHint: 'הקישו כאן כדי להתחיל',
+  enter: 'נראה מעולה • כנס ל-VibeSpot',
+  change: 'צלם או בחר תמונה אחרת',
+  saveToProfile: 'שמור תמונה לפרופיל',
+  autoInDates: 'הפעל שיפור אוטומטי בדייטים',
+  sound: 'חווה את הכניסה · Sound on',
+};
+
+const SLIDERS: { key: keyof Tune; label: string }[] = [
+  { key: 'light', label: 'תאורת ערב' },
+  { key: 'blur', label: 'חדות וטשטוש רקע' },
+  { key: 'warm', label: 'גוון חם' },
+];
+
+/* ---------- Small icons ---------- */
+function Check({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function PortraitIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <circle cx="12" cy="10" r="2.6" />
+      <path d="M7.5 18c.9-2.2 2.6-3.3 4.5-3.3s3.6 1.1 4.5 3.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+function CameraIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z" strokeLinejoin="round" />
+      <circle cx="12" cy="12.5" r="3.3" />
+    </svg>
+  );
+}
+function SpeakerIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5Z" strokeLinejoin="round" />
+      <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Round gold sparkle emblem with soundwave bars fanning out left and right. */
+function SoundwaveEmblem() {
+  // Symmetric bar heights, tallest next to the emblem, fading outward
+  const bars = [16, 22, 13, 26, 18, 30, 20, 14, 24, 11, 17, 9, 12, 7, 9, 5];
+  return (
+    <svg viewBox="0 0 240 56" className="h-[min(3rem,6dvh)] w-auto" aria-hidden>
+      <defs>
+        <linearGradient id="pe-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FBE7B8" />
+          <stop offset="1" stopColor="#C9973F" />
+        </linearGradient>
+        <radialGradient id="pe-core" cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0" stopColor="#2A1D0E" />
+          <stop offset="1" stopColor="#0C0806" />
+        </radialGradient>
+      </defs>
+      {bars.map((h, i) => {
+        const dx = 30 + i * 5.2;
+        const o = 0.8 * Math.pow(1 - i / bars.length, 1.6) + 0.04;
+        return [120 - dx, 120 + dx].map((x) => (
+          <rect key={`${i}-${x}`} x={x - 0.45} y={28 - (h * 0.85) / 2} width="0.9" height={h * 0.85} rx="0.45" fill="#D4AF6A" opacity={o} />
+        ));
+      })}
+      <circle cx="120" cy="28" r="22" fill="url(#pe-core)" stroke="url(#pe-gold)" strokeWidth="1.6" />
+      <circle cx="120" cy="28" r="25.5" fill="none" stroke="#D4AF6A" strokeOpacity="0.25" strokeWidth="1" />
+      <path d="M120 16c1.2 6.4 4.4 9.6 10.8 10.8-6.4 1.2-9.6 4.4-10.8 10.8-1.2-6.4-4.4-9.6-10.8-10.8 6.4-1.2 9.6-4.4 10.8-10.8Z" fill="url(#pe-gold)" />
+      <path d="M141 6c.5 2.4 1.5 3.4 3.9 3.9-2.4.5-3.4 1.5-3.9 3.9-.5-2.4-1.5-3.4-3.9-3.9 2.4-.5 3.4-1.5 3.9-3.9Z" fill="#FBE7B8" />
+      <path d="M100 43c.4 1.7 1.1 2.4 2.8 2.8-1.7.4-2.4 1.1-2.8 2.8-.4-1.7-1.1-2.4-2.8-2.8 1.7-.4 2.4-1.1 2.8-2.8Z" fill="#D4AF6A" opacity="0.85" />
+    </svg>
+  );
+}
+
+function FeatureTag({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.045] px-2 py-1 text-[10.5px] font-medium leading-none text-[#E8E2D6]">
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Photo upgrade step (always Hebrew/RTL): square before/after split, three gold sliders, bronze entry button,
+ * feature tags, preferences and a sound line. Designed to fit one phone screen without scrolling.
+ */
 export function PhotoStep({ onDone }: { onDone: () => void }) {
-  const { t } = useI18n();
-  const { photo, setPhoto, preset, setPreset, name, setName } = useMe();
+  const { photo, setPhoto } = useMe();
+  const src = photo;
   const fileRef = useRef<HTMLInputElement>(null);
   const [polishing, setPolishing] = useState(false);
-  const [showAfter, setShowAfter] = useState(true);
+  // Slider positions reset on every visit
+  const [tune, setTune] = useState<Tune>(DEFAULT_TUNE);
+  const [prefs, setPrefs] = usePersistentState<Prefs>('photoPrefs', DEFAULT_PREFS);
+  /** Divider position, % from the left. Drag the photo to move it. */
+  const [split, setSplit] = useState(50);
+  const dragging = useRef(false);
 
-  const choose = (src: string) => {
-    setPhoto(src);
-    setShowAfter(true);
+  const choose = (next: string) => {
+    setPhoto(next);
+    setSplit(50);
     setPolishing(true);
   };
+
+  const enter = () => onDone();
+  const pick = () => fileRef.current?.click();
 
   useEffect(() => {
     if (!polishing) return;
@@ -31,19 +143,35 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(id);
   }, [polishing]);
 
+  const moveSplit = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setSplit(Math.min(92, Math.max(8, ((e.clientX - r.left) / r.width) * 100)));
+  };
+
+  // Simulated polish driven by the sliders (0–100 each)
+  const afterFilter = `brightness(${0.92 + tune.light * 0.0008}) contrast(${1.05 + tune.blur * 0.001}) saturate(${1.03 + tune.warm * 0.002}) sepia(${tune.warm * 0.0011})`;
+  // Depth: only the outer corners soften; the face and shirt stay fully sharp
+  const bgBlur = tune.blur * 0.035;
+  const sharpMask = 'radial-gradient(ellipse 62% 78% at 50% 48%, transparent 72%, #000 100%)';
+  const afterClip: CSSProperties = { clipPath: `inset(0 0 0 ${split}%)` };
+
+  const togglePref = (k: keyof Prefs) => setPrefs({ ...prefs, [k]: !prefs[k] });
+
   return (
-    <div className="relative flex h-full flex-col overflow-y-auto px-5 pb-6 pt-5 animate-fade-in">
-      <EveningGlow intensity={0.45} />
-      <Sparkles className="opacity-70" />
-
-      <div className="relative flex justify-center">
-        <Logo />
-      </div>
-
-      <div className="relative mt-6 text-center">
-        <h1 className="text-2xl font-bold">{t('photoTitle')}</h1>
-        <p className="mt-1 text-sm text-muted">{t('photoSub')}</p>
-      </div>
+    <div
+      dir="rtl"
+      lang="he"
+      className="relative flex h-full flex-col items-center overflow-y-auto px-4 [&>*]:shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(min(1rem,2dvh),env(safe-area-inset-top))] animate-fade-in"
+      style={{
+        // Obsidian noir (#06040A → #110B18) with soft amber ambience
+        background:
+          'radial-gradient(ellipse 60% 22% at 50% 4%, rgba(212,175,106,0.16), transparent 70%), radial-gradient(ellipse 70% 30% at 50% 47%, rgba(212,175,106,0.07), transparent 70%), radial-gradient(ellipse 60% 25% at 50% 86%, rgba(176,122,44,0.12), transparent 70%), linear-gradient(180deg, #06040A 0%, #0B0711 50%, #110B18 100%)',
+      }}
+    >
+      {/* Emblem + tight title block */}
+      <SoundwaveEmblem />
+      <h1 className="mt-1.5 text-center text-[23px] font-semibold leading-tight tracking-[-0.01em] text-white">{HE.title} ✨</h1>
+      <p className="mt-0.5 text-center text-[13.5px] leading-snug text-[#BDB6C6]">{HE.sub}</p>
 
       <input
         ref={fileRef}
@@ -58,101 +186,178 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
         }}
       />
 
-      {!photo ? (
-        <div className="relative mt-8 flex flex-col items-center gap-3">
-          <button
-            onClick={() => fileRef.current?.click()}
-            className="grid aspect-[4/5] w-56 place-items-center rounded-3xl border-2 border-dashed border-ivory/20 bg-ivory/5 text-ivory-soft transition hover:border-pink/60 hover:bg-ivory/10"
-          >
-            <span className="flex flex-col items-center gap-2">
-              <span className="text-4xl">📸</span>
-              <span className="px-4 text-sm font-medium">{t('uploadPhoto')}</span>
-            </span>
-          </button>
-          <button onClick={() => choose(SAMPLE_PHOTO)} className="text-sm font-medium text-pink underline underline-offset-4">
-            {t('useSample')}
-          </button>
-        </div>
-      ) : (
-        <div className="relative mt-6 flex flex-col items-center">
-          <div className="relative w-60">
-            <PolishedPhoto
-              src={photo}
-              preset={preset}
-              enhanced={!polishing && showAfter}
-              className="aspect-[4/5] w-full rounded-3xl shadow-[0_0_0_2px_#FF1493,0_0_28px_rgba(255,20,147,0.35),0_20px_40px_rgba(0,0,0,0.5)]"
-            />
-            {polishing && (
-              <div className="absolute inset-0 overflow-hidden rounded-3xl">
-                <div className="absolute inset-0 bg-ink-950/30" />
-                <div className="absolute inset-y-0 w-full bg-linear-to-r from-transparent via-white/35 to-transparent animate-shimmer" />
-                <p className="absolute inset-x-0 bottom-4 text-center text-sm font-semibold drop-shadow">{t('polishing')}</p>
-              </div>
-            )}
-            {!polishing && showAfter && (
-              <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-linear-to-r from-[#FF5CAD] to-[#FF1493] px-3 py-1 text-[10px] font-extrabold tracking-[0.12em] text-white shadow-[0_4px_14px_rgba(255,20,147,0.45)] animate-pop">
-                PHOTO POLISHED
+      {/* Square 1:1 frame, thin champagne→gold edge with a warm glow */}
+      <div
+        className="relative mt-[min(0.85rem,1.6dvh)] w-[min(310px,88%,max(30dvh,calc(100dvh-500px)))] shrink-0 rounded-[16px] p-px shadow-[10px_0_24px_-12px_rgba(212,175,106,0.6)]"
+        style={{ background: src ? 'linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.1) 49%, #D9AE62 51%, #F0C77E 100%)' : 'rgba(229,193,123,0.35)' }}
+      >
+        <div
+          className="relative aspect-square touch-none select-none overflow-hidden rounded-[15px] bg-[#120C10]"
+          onPointerDown={(e) => {
+            if (!src) return;
+            dragging.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            moveSplit(e);
+          }}
+          onPointerMove={(e) => dragging.current && moveSplit(e)}
+          onPointerUp={() => (dragging.current = false)}
+          onPointerCancel={() => (dragging.current = false)}
+        >
+          {/* Empty slot: prompt to upload or take a photo */}
+          {!src && (
+            <button
+              onClick={pick}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[radial-gradient(ellipse_at_center,rgba(160,112,58,0.10),transparent_70%)] text-center"
+            >
+              <span className="grid size-16 place-items-center rounded-full border border-[#D4AF6A]/45 bg-[#D4AF6A]/[0.06] text-[#D4AF6A] shadow-[0_0_20px_-6px_rgba(160,112,58,0.7)]">
+                <CameraIcon className="size-7" />
               </span>
-            )}
-            {!polishing && (
-              <span className="absolute start-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-                {showAfter ? t('after') : t('before')}
-              </span>
-            )}
-          </div>
+              <span className="text-[15px] font-semibold text-white">{HE.upload}</span>
+              <span className="text-[12px] text-[#A9A2B2]">{HE.uploadHint}</span>
+            </button>
+          )}
 
-          {!polishing && (
-            <div className="mt-4 w-full max-w-xs space-y-3 animate-fade-up">
-              {/* Before / After toggle */}
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-ink-950/60 p-1 ring-1 ring-ivory/10">
-                {[false, true].map((after) => (
-                  <button
-                    key={String(after)}
-                    onClick={() => setShowAfter(after)}
-                    className={`rounded-lg py-2 text-sm font-medium ${showAfter === after ? 'btn-neon' : 'text-ivory-soft'}`}
-                  >
-                    {after ? t('after') : t('before')}
-                  </button>
-                ))}
-              </div>
+          {/* Before: the original, slightly cool */}
+          {src && <img src={src} alt="" draggable={false} className="absolute inset-0 size-full object-cover" style={{ filter: 'saturate(0.92) brightness(0.96)' }} />}
 
-              <div className="flex justify-center gap-2">
-                {PRESETS.map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => {
-                      setPreset(p);
-                      setShowAfter(true);
-                    }}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 ${
-                      preset === p ? 'btn-neon ring-transparent' : 'bg-ivory/5 text-ivory-soft ring-ivory/10'
-                    }`}
-                  >
-                    {t(`preset_${p}`)}
-                  </button>
-                ))}
-              </div>
-              <p className="text-center text-[11px] text-muted-dim">{t('polishNote')}</p>
-
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('yourName')}
-                maxLength={20}
-                dir="auto"
-                className="w-full rounded-xl glass-card px-4 py-3 text-sm outline-none placeholder:text-muted-dim focus:border-pink focus:ring-2 focus:ring-pink/60"
+          {/* After: tuned polish, revealed right of the divider */}
+          {src && !polishing && (
+            <div className="absolute inset-0" style={afterClip}>
+              <img src={src} alt="" draggable={false} className="absolute inset-0 size-full object-cover" style={{ filter: afterFilter }} />
+              <img
+                src={src}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className="absolute inset-0 size-full object-cover"
+                style={{ filter: `blur(${bgBlur}px) ${afterFilter}`, WebkitMaskImage: sharpMask, maskImage: sharpMask }}
               />
-
-              <button onClick={onDone} className="w-full rounded-full btn-neon py-3.5 font-bold">
-                {t('enterApp')}
-              </button>
-              <button onClick={() => fileRef.current?.click()} className="w-full py-1 text-sm text-muted">
-                {t('changePhoto')}
-              </button>
+              <div className="absolute inset-0 mix-blend-soft-light" style={{ background: `rgba(230,150,80,${tune.warm * 0.0026})` }} />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `radial-gradient(ellipse 60% 45% at 55% 28%, rgba(255,205,140,${tune.light * 0.0008}), transparent 65%), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.34))`,
+                }}
+              />
             </div>
           )}
+
+          {polishing && (
+            <div className="absolute inset-0 overflow-hidden">
+              <div className="absolute inset-0 bg-black/30" />
+              <div className="absolute inset-y-0 w-full bg-linear-to-r from-transparent via-white/25 to-transparent animate-shimmer" />
+              <p className="absolute inset-x-0 bottom-6 text-center text-sm font-semibold text-white drop-shadow">{HE.polishing}</p>
+            </div>
+          )}
+
+          {src && !polishing && (
+            <>
+              {/* Thin center split line */}
+              <div
+                aria-hidden
+                className="absolute inset-y-0 w-px -translate-x-1/2 bg-[#F6E6C4] shadow-[0_0_6px_rgba(246,230,196,0.7)]"
+                style={{ left: `${split}%` }}
+              />
+              <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/45 px-2.5 py-[3px] text-[11.5px] font-medium leading-none text-white backdrop-blur">
+                {HE.before}
+              </span>
+              <span className="absolute right-2 top-2 rounded-full border border-[#D4AF6A]/45 bg-[rgba(110,74,22,0.55)] px-2.5 py-[3px] text-[11.5px] font-medium leading-none text-white backdrop-blur">
+                {HE.after} ✨
+              </span>
+            </>
+          )}
         </div>
-      )}
+
+        {/* PHOTO POLISHED: narrow bronze pill over the bottom edge */}
+        {src && !polishing && (
+          <span
+            className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[#D4AF6A]/55 bg-linear-to-r from-[#3A2410] via-[#7A4E24] to-[#3A2410] px-2.5 py-[3px] text-[9.5px] font-semibold tracking-[0.08em] text-white shadow-[0_2px_10px_-2px_rgba(122,83,32,0.8)]"
+            dir="ltr"
+          >
+            ✨ PHOTO POLISHED
+          </span>
+        )}
+      </div>
+
+      {/* Sliders: compact, right-aligned labels, champagne-gold thumbs */}
+      <div className="mt-[min(1.3rem,2.6dvh)] w-full max-w-[330px] space-y-[min(0.4rem,0.8dvh)]">
+        {SLIDERS.map((s) => {
+          const v = tune[s.key];
+          return (
+            <label key={s.key} className="block">
+              <span className="block text-right text-[13px] font-medium leading-tight text-[#ECE6DA]">{s.label}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={v}
+                disabled={polishing}
+                onChange={(e) => setTune({ ...tune, [s.key]: Number(e.target.value) })}
+                className="lux-range mt-1 w-full"
+                dir="ltr"
+                style={
+                  {
+                    '--thumb': THUMB,
+                    background: `linear-gradient(90deg, rgba(110,74,22,0.35) 0%, rgba(229,193,123,0.75) ${v * 0.75}%, rgba(237,211,156,0.85) ${v}%, rgba(255,255,255,0.07) ${v}%)`,
+                  } as CSSProperties
+                }
+              />
+            </label>
+          );
+        })}
+      </div>
+
+      {/* Main entry button: wide and slim, dark amber-bronze with a glowing gold edge */}
+      <button
+        onClick={enter}
+        className="mt-[min(1rem,2dvh)] flex w-full max-w-[330px] shrink-0 items-center justify-center gap-2.5 rounded-full border border-[#D4AF6A]/70 bg-[linear-gradient(180deg,#7A4E24_0%,#5A3818_55%,#3A2410_100%)] py-[7px] text-[15px] font-semibold text-[#F6EBD3] shadow-[0_0_20px_-6px_rgba(160,112,58,0.7),inset_0_1px_0_rgba(255,236,200,0.16)] transition hover:brightness-110 active:scale-[0.99]"
+      >
+        <span>{HE.enter}</span>
+        <svg viewBox="0 0 24 24" className="size-[18px] text-white/90" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+          <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {/* Change photo link */}
+      <button
+        onClick={pick}
+        className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-[#D4AF6A] underline decoration-[#D4AF6A]/55 underline-offset-[3px]"
+      >
+        <CameraIcon className="size-4" />
+        {HE.change}
+      </button>
+
+      {/* Feature tags */}
+      <div className="mt-2.5 flex w-full max-w-[350px] flex-wrap justify-center gap-1.5">
+        <FeatureTag icon={<Check className="size-3 text-[#D4AF6A]" />}>שיפור תאורה חכמה</FeatureTag>
+        <FeatureTag icon={<PortraitIcon className="size-3 text-[#D4AF6A]" />}>ריכוך וטשטוש רקע</FeatureTag>
+        <FeatureTag icon={<Check className="size-3 text-[#D4AF6A]" />}>גוון עור טבעי</FeatureTag>
+      </div>
+
+      {/* Preference micro-toggles */}
+      <div className="mt-2 flex items-center justify-center gap-5 text-[11px] text-[#A9A2B2]">
+        {(['saveToProfile', 'autoInDates'] as const).map((k) => (
+          <button
+            key={k}
+            role="switch"
+            aria-checked={prefs[k]}
+            onClick={() => togglePref(k)}
+            className="flex items-center gap-1"
+          >
+            <Check className={`size-3 transition ${prefs[k] ? 'text-[#D4AF6A]' : 'text-white/20'}`} />
+            {HE[k]}
+          </button>
+        ))}
+      </div>
+
+      {/* Sound line: replays the intro chime */}
+      <button
+        onClick={() => (window as Window & { __playChime?: () => void }).__playChime?.()}
+        className="mt-[min(0.625rem,1.2dvh)] flex items-center gap-1.5 text-[12px] text-[#8F8899]"
+      >
+        <span>{HE.sound}</span>
+        <SpeakerIcon className="size-4" />
+      </button>
     </div>
   );
 }

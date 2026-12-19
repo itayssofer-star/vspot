@@ -9,6 +9,7 @@ import { OffHoursLock } from '../discover/OffHoursLock';
 import { ScenePicker } from './ScenePicker';
 import { InviteProgress } from './InviteProgress';
 import { VideoDateScreen } from './VideoDateScreen';
+import { LiveDateFlow } from './LiveDateFlow';
 import { unlockSpeech } from './useScriptedDialogue';
 import { DEMO_PROFILE_ID } from './script';
 import { usePersistentState } from '../../hooks/usePersistentState';
@@ -25,6 +26,8 @@ export function DatesView() {
   const [selected, setSelected] = useState<Profile | null>(null);
   const [target, setTarget] = useState<Profile | null>(null);
   const [stage, setStage] = useState<Stage>('sending');
+  /** Person being called in the live video date (ringing → call → confirmation). */
+  const [calling, setCalling] = useState<Profile | null>(null);
 
   const invite = (p: Profile) => {
     setSelected(p);
@@ -33,6 +36,21 @@ export function DatesView() {
   };
   const reset = () => setTarget(null);
   const onAccepted = useCallback(() => setStage('accepted'), []);
+
+  if (calling) {
+    return (
+      <LiveDateFlow
+        key={calling.id}
+        profile={calling}
+        onClose={() => setCalling(null)}
+        onMessage={() => {
+          const id = calling.id;
+          setCalling(null);
+          openChat(id);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="relative min-h-full">
@@ -68,7 +86,11 @@ export function DatesView() {
               return (
                 <button
                   key={p.id}
-                  onClick={() => setSelected(isSel ? null : p)}
+                  onClick={() => {
+                    // Tap an online person: ring them straight into a live video date
+                    setSelected(p);
+                    setCalling(p);
+                  }}
                   aria-pressed={isSel}
                   className={`group flex w-14 shrink-0 flex-col items-center gap-1 transition ${
                     selected && !isSel ? 'opacity-55 hover:opacity-100' : ''
@@ -81,7 +103,7 @@ export function DatesView() {
                       <Avatar profile={p} size="sm" />
                     </span>
                     {isSel && (
-                      <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-pink text-[9px] font-black text-ivory ring-2 ring-ink-800 animate-pop">
+                      <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full border border-[#D4AF6A]/70 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-[9px] font-black text-ivory ring-2 ring-ink-800 animate-pop">
                         ✓
                       </span>
                     )}

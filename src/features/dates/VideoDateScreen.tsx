@@ -141,7 +141,7 @@ export function VideoDateScreen({ profile, scene, onSceneChange, onClose, onCont
         {/* Script progress */}
         <div className="mx-4 h-[3px] overflow-hidden rounded-full bg-ivory/10">
           <div
-            className="h-full bg-[linear-gradient(90deg,#FF2E93_0%,#F5C542_100%)] transition-[width] duration-500"
+            className="h-full bg-[linear-gradient(90deg,#7A4E24_0%,#D4AF6A_100%)] transition-[width] duration-500"
             style={{ width: `${progress * 100}%` }}
           />
         </div>

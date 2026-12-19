@@ -25,7 +25,9 @@ export function OffHoursLock() {
         >
           {t('lockedCta')}
         </button>
-        <p className="mt-3 text-[11px] text-muted-dim">{t('demoHint')}</p>
+        <button onClick={evening.cycleMode} className="mt-3 text-[11px] text-muted-dim underline decoration-white/20 underline-offset-2">
+          {t('demoHint')}
+        </button>
       </div>
     </div>
   );

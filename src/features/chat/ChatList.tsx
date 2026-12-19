@@ -109,7 +109,7 @@ export function ChatList() {
                         <span className="truncate text-base font-bold text-white">{l(p.name)}</span>
                         <span className="ms-auto flex shrink-0 items-center gap-2">
                           {minsLeft > 0 && (
-                            <span className="flex items-center gap-1 rounded-full border border-pink/70 bg-pink/10 px-2 py-0.5 text-[11px] font-semibold text-[#FF5CAD] shadow-[0_0_10px_rgb(var(--c-pink)/0.45)]">
+                            <span className="flex items-center gap-1 rounded-full border border-pink/70 bg-pink/10 px-2 py-0.5 text-[11px] font-semibold text-[#E5C17B] shadow-[0_0_10px_rgb(var(--c-pink)/0.45)]">
                               <TimerIcon />
                               {t('minLeft', { m: minsLeft })}
                             </span>
@@ -133,7 +133,7 @@ export function ChatList() {
                           )}
                         </p>
                         {c.unread > 0 && (
-                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-pink text-[10px] font-bold text-white shadow-[0_0_8px_rgb(var(--c-pink)/0.7)]">
+                          <span className="grid size-5 shrink-0 place-items-center rounded-full border border-[#D4AF6A]/70 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-[10px] font-bold text-[#F6EBD3] shadow-[0_0_8px_rgb(var(--c-pink)/0.7)]">
                             {c.unread}
                           </span>
                         )}
