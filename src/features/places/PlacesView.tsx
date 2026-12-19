@@ -6,13 +6,16 @@ import type { StringKey } from '../../i18n/strings';
 import { formatDuration } from '../../utils/format';
 import { VENUES, venuePhotoUrl } from '../../data/venues';
 import { spotById } from '../../data/spots';
+import { SafeImg } from '../../components/SafeImg';
+import { localize } from '../../i18n/content';
 import type { VenueCategory } from '../../types';
 
 type PlaceCategory = 'rooftops' | 'cocktail' | 'secret' | 'dinner';
 
 interface Place {
   id: string;
-  name: string;
+  /** Brand names stay as written in every language; partner venues carry a localized name. */
+  name: string | L;
   /** Monogram badge: big initial + small wordmark. */
   mark: string;
   word: string;
@@ -77,14 +80,16 @@ const PARTNERS: Place[] = VENUES.map((v) => {
   const word = v.name.en.split(/\s+/)[0].toUpperCase().slice(0, 8);
   return {
     id: `venue-${v.id}`,
-    name: v.name.en,
+    name: v.name,
     mark: v.name.en.charAt(0).toUpperCase(),
     word,
-    photo: venuePhotoUrl(v.photo, 600),
+    photo: venuePhotoUrl(v.id),
     subtitle: {
       en: [cat.label.en, area?.en, v.hours].filter(Boolean).join(' • '),
       // Keep the hours left-to-right inside Hebrew text (LRI … PDI)
       he: [cat.label.he, area?.he, `⁦${v.hours}⁩`].filter(Boolean).join(' • '),
+      ar: [localize(cat.label, 'ar'), area && localize(area, 'ar'), `⁦${v.hours}⁩`].filter(Boolean).join(' • '),
+      ru: [localize(cat.label, 'ru'), area && localize(area, 'ru'), v.hours].filter(Boolean).join(' • '),
     },
     perk: v.perk,
     couples: Math.round(v.rating * 7 + v.passPrice / 5),
@@ -168,7 +173,7 @@ export function PlacesView() {
               className="overflow-hidden rounded-2xl border border-[#D4AF6A]/40 bg-[linear-gradient(180deg,#7A4E24_0%,#4A2E14_45%,#3A2410_100%)] shadow-[0_14px_30px_-18px_rgba(160,112,58,0.7),inset_0_1px_0_rgba(255,236,200,0.08)] animate-fade-up"
             >
               <div className="relative aspect-[4/3] border-b border-[#D4AF6A]/30">
-                <img src={p.photo} alt="" loading="lazy" className="size-full object-cover" />
+                <SafeImg src={p.photo} alt="" className="size-full object-cover" />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0)_35%,rgba(0,0,0,0)_55%,rgba(0,0,0,0.75)_100%)]" />
                 {/* Monogram badge */}
                 <div className="absolute start-2 top-2 flex size-11 flex-col items-center justify-center rounded-lg border border-[#D4AF6A]/70 bg-[#1A1008]/80 text-[#F0DDB4] backdrop-blur-sm" dir="ltr">
@@ -182,7 +187,7 @@ export function PlacesView() {
               </div>
               <div className="p-3">
                 <div className="flex items-start gap-1">
-                  <h3 className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-white">{p.name}</h3>
+                  <h3 className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-white">{typeof p.name === 'string' ? p.name : l(p.name)}</h3>
                   {p.featured && (
                     <svg viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0 text-[#E5C17B]" fill="currentColor" aria-hidden>
                       <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" />

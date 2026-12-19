@@ -2,6 +2,7 @@ import type { Venue } from '../../types';
 import { useI18n } from '../../i18n/I18nProvider';
 import { spotById } from '../../data/spots';
 import { venuePhotoUrl } from '../../data/venues';
+import { SafeImg } from '../../components/SafeImg';
 import { PAYMENTS_ENABLED } from '../../config';
 
 interface Props {
@@ -25,10 +26,9 @@ export function VenueCard({ venue, hasPass, onGetPass, onShowPass, featured }: P
     >
       {/* Banner photo with the venue facts laid over a bottom gradient */}
       <div className={`relative overflow-hidden bg-ink-800 ${featured ? 'aspect-[4/3.6]' : 'aspect-[16/10]'}`}>
-        <img
-          src={venuePhotoUrl(venue.photo, featured ? 1000 : 800)}
+        <SafeImg
+          src={venuePhotoUrl(venue.id)}
           alt=""
-          loading={featured ? 'eager' : 'lazy'}
           className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-linear-to-t from-ink-900 via-ink-900/55 to-ink-900/0" />

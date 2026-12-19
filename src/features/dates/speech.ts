@@ -11,7 +11,8 @@ export interface VoicePlan {
   rate: number;
 }
 
-const voiceLang = (lang: Lang) => (lang === 'he' ? 'he' : 'en');
+const voiceLang = (lang: Lang) => lang;
+const BCP47: Record<Lang, string> = { en: 'en-US', he: 'he-IL', ar: 'ar-SA', ru: 'ru-RU' };
 
 function candidates(voices: SpeechSynthesisVoice[], lang: Lang) {
   const prefix = voiceLang(lang);
@@ -69,7 +70,7 @@ export function speakLine(text: string, lang: Lang, plan: VoicePlan, onDone: () 
   const safety = window.setTimeout(finish, estimateMs(text) * 2.5 + 3000);
 
   const u = new SpeechSynthesisUtterance(stripEmoji(text));
-  u.lang = lang === 'he' ? 'he-IL' : 'en-US';
+  u.lang = BCP47[lang];
   if (plan.voice) u.voice = plan.voice;
   u.pitch = plan.pitch;
   u.rate = plan.rate;

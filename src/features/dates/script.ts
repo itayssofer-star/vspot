@@ -1,4 +1,5 @@
 import type { Gender, L, Profile } from '../../types';
+import { localize } from '../../i18n/content';
 
 export interface ScriptLine {
   from: 'me' | 'them';
@@ -20,6 +21,8 @@ const g = (gender: Gender, f: string, m: string, n: string) => (gender === 'woma
 export function buildScript(profile: Profile, myName: string, spotName: L): ScriptLine[] {
   const them = profile.name;
   const gd = profile.gender;
+  const ar = (v: L) => localize(v, 'ar');
+  const ru = (v: L) => localize(v, 'ru');
 
   return [
     { from: 'them', text: { en: 'Hey! Can you hear me okay?', he: 'היי! שומעים אותי טוב?' } },
@@ -32,6 +35,8 @@ export function buildScript(profile: Profile, myName: string, spotName: L): Scri
       text: {
         en: `Pretty good now! Honestly a little first-date nervous. I'm ${them.en}.`,
         he: `עכשיו ממש טוב! האמת, קצת לחץ של דייט ראשון. אני ${them.he}.`,
+        ar: `الآن بخير جدًا! بصراحة متوتر قليلًا من الموعد الأول. أنا ${ar(them)}.`,
+        ru: `Теперь отлично! Честно, немного волнуюсь перед первым свиданием. Я ${ru(them)}.`,
       },
     },
     {
@@ -39,6 +44,8 @@ export function buildScript(profile: Profile, myName: string, spotName: L): Scri
       text: {
         en: `Haha don't be, I'm ${myName}. Where are you sitting right now?`,
         he: `חחח אין סיבה, אני ${myName}. איפה ${g(gd, 'את יושבת', 'אתה יושב', 'את/ה יושב/ת')} עכשיו?`,
+        ar: `ههه لا داعي، أنا ${myName}. أين تجلس الآن؟`,
+        ru: `Ха-ха, не переживай, я ${myName}. Где ты сейчас сидишь?`,
       },
     },
     {
@@ -46,6 +53,8 @@ export function buildScript(profile: Profile, myName: string, spotName: L): Scri
       text: {
         en: `Near ${spotName.en}, I was grabbing a drink with a friend earlier. What about you?`,
         he: `ליד ${spotName.he}, ישבתי לשתות משהו עם חברים קודם. ומה איתך?`,
+        ar: `بالقرب من ${ar(spotName)}، كنت أشرب شيئًا مع صديق قبل قليل. وأنت؟`,
+        ru: `Рядом с ${ru(spotName)}, заходил(а) выпить с другом. А ты?`,
       },
     },
     {

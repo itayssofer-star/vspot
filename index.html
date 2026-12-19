@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Heebo:wght@400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Heebo:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <title>Vibespot</title>
@@ -254,7 +254,7 @@
       </div>
       <div class="tap" id="bs-tap" aria-hidden="true">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5Z" stroke-linejoin="round"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" stroke-linecap="round"/></svg>
-        הקישו להפעלת הסאונד
+        <span id="bs-tap-text">Tap for sound</span>
       </div>
     </div>
     <script>
@@ -292,6 +292,13 @@
         /* ---- Dissolve: lift + fade + blur once 5 s have passed AND the app has rendered (≈5.85 s total) ---- */
         var el = document.getElementById('boot-splash');
         var tapHint = document.getElementById('bs-tap');
+        // "Tap for sound" in the saved app language (same storage key as the React i18n provider)
+        try {
+          var TAP = { en: 'Tap for sound', he: 'הקישו להפעלת הסאונד', ar: 'اضغط لتشغيل الصوت', ru: 'Нажмите, чтобы включить звук' };
+          var savedLang = localStorage.getItem('vibespot.lang');
+          var tapText = document.getElementById('bs-tap-text');
+          if (tapText && TAP[savedLang]) { tapText.textContent = TAP[savedLang]; tapText.lang = savedLang; }
+        } catch (e) {}
         var timeUp = false, ready = false;
         function hide() {
           if (!timeUp || !ready || !el) return;

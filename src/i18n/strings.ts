@@ -1,3 +1,7 @@
+import type { Lang } from '../types';
+import { ar } from './strings.ar';
+import { ru } from './strings.ru';
+
 const en = {
   tagline: 'Evening vibes, real spots',
   live: 'Live',
@@ -11,7 +15,7 @@ const en = {
   demoOff: 'Off',
   demoHint: 'Tap to cycle: real clock → force live → force off',
   area: 'Tel Aviv · Center',
-  language: 'עברית',
+  language: 'English',
 
   // Nav + "My dates" hub + live Online screen
   tabOnline: 'Online',
@@ -278,7 +282,7 @@ const he: Record<StringKey, string> = {
   demoOff: 'כבוי',
   demoHint: 'לחיצה מחליפה: שעון אמיתי ← פעיל ← כבוי',
   area: 'תל אביב · מרכז',
-  language: 'English',
+  language: 'עברית',
 
   tabOnline: 'מחוברים',
   tabMyDates: 'הדייטים שלי',
@@ -514,4 +518,4 @@ const he: Record<StringKey, string> = {
   speechUnsupported: 'הדפדפן הזה לא יכול להקריא בקול — כתוביות בלבד.',
 };
 
-export const strings: Record<'en' | 'he', Record<StringKey, string>> = { en, he };
+export const strings: Record<Lang, Record<StringKey, string>> = { en, he, ar, ru };

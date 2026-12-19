@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Gender, Lang } from '../../types';
 import type { ScriptLine } from './script';
+import { localize } from '../../i18n/content';
 import { estimateMs, planVoices, speakLine, speechSupported } from './speech';
 
 const CONNECT_MS = 1400;
@@ -70,7 +71,7 @@ export function useScriptedDialogue({ lines, lang, themGender, muted, active, ep
           setSpeaking(null);
           timers.push(window.setTimeout(() => (step >= all.length ? setFinished(true) : setStep(step + 1)), GAP_MS));
         };
-        const text = line.text[lg];
+        const text = localize(line.text, lg);
         if (speechSupported && !mute) cancelSpeech = speakLine(text, lg, pl[line.from], next);
         else timers.push(window.setTimeout(next, estimateMs(text)));
       }

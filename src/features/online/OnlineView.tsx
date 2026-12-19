@@ -4,6 +4,8 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useApp } from '../../state/AppContext';
 import { PROFILES, profileById } from '../../data/profiles';
 import { InvitePickerSheet } from '../invite/InvitePickerSheet';
+import { SafeImg } from '../../components/SafeImg';
+import { avatarGradient } from '../../components/Avatar';
 import { OffHoursLock } from '../discover/OffHoursLock';
 import type { DemoMode } from '../../hooks/useEveningStatus';
 
@@ -116,7 +118,16 @@ export function OnlineView() {
                     slot.phase === 'leaving' ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
                   } ${slot.phase === 'entering' ? 'online-in' : ''}`}
                 >
-                  <img src={p.photo} alt="" className="absolute inset-0 size-full object-cover transition duration-500 group-active:scale-105" loading="lazy" />
+                  <SafeImg
+                    src={p.photo!}
+                    alt=""
+                    className="absolute inset-0 size-full object-cover transition duration-500 group-active:scale-105"
+                    fallback={
+                      <span className="absolute inset-0 grid place-items-center text-5xl font-bold text-ivory/80" style={{ background: avatarGradient(p.hue) }}>
+                        {l(p.name).charAt(0)}
+                      </span>
+                    }
+                  />
                   <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,4,10,0)_45%,rgba(6,4,10,0.55)_72%,rgba(6,4,10,0.92)_100%)]" />
                   {slot.phase === 'entering' && (
                     <span className="absolute start-2 top-2 rounded-full border border-[#D4AF6A]/60 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-gold backdrop-blur">
@@ -128,9 +139,7 @@ export function OnlineView() {
                       <span className="size-2 shrink-0 rounded-full bg-gold shadow-[0_0_6px_#D4AF6A]" />
                       {l(p.name)}, {p.age}
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] text-ivory-soft" dir="ltr">
-                      {p.distanceKm} km
-                    </span>
+                    <span className="mt-0.5 block truncate text-[11px] text-ivory-soft">{t('kmAway', { km: p.distanceKm })}</span>
                   </span>
                 </button>
               </li>

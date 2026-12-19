@@ -60,6 +60,8 @@ export const VENUES: Venue[] = [
 
 export const venueById = (id: string) => VENUES.find((v) => v.id === id);
 
-/** Cropped Unsplash CDN URL for a venue photo. */
-export const venuePhotoUrl = (photoId: string, width = 900) =>
-  `https://images.unsplash.com/photo-${photoId}?auto=format&fit=crop&w=${width}&q=75`;
+/**
+ * Self-hosted venue photo (public/images/venues/<venue id>.jpg, 900px wide). Downloaded from Unsplash
+ * (the `photo` id on each venue is the source) so no image depends on a third-party CDN at runtime.
+ */
+export const venuePhotoUrl = (venueId: string) => `/images/venues/${venueId}.jpg`;

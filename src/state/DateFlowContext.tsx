@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import type { DateInvite, DateTypeId, TimedChat } from '../types';
 import { useApp } from './AppContext';
+import { localize } from '../i18n/content';
 import { dateTypeById } from '../data/dateTypes';
 
 export const TIMED_CHAT_MS = 15 * 60_000;
@@ -51,6 +52,8 @@ export function DateFlowProvider({ children }: { children: ReactNode }) {
         textL: {
           en: `Accepted your ${dt.name.en} invite! 🎉`,
           he: `ההזמנה ל${dt.name.he} אושרה! 🎉`,
+          ar: `قَبِل دعوتك إلى ${localize(dt.name, 'ar')}! 🎉`,
+          ru: `Приглашение принято: ${localize(dt.name, 'ru')}! 🎉`,
         },
       });
       setTimedChat({ profileId, dateType: invite.dateType, endsAt: Date.now() + TIMED_CHAT_MS, phase: 'chatting' });

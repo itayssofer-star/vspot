@@ -372,8 +372,7 @@ export function LiveDateFlow({ profile, onClose, onMessage }: { profile: Profile
 
         <div className="relative mx-auto mt-6 grid max-w-sm gap-2.5">
           <button onClick={onMessage} className="rounded-full btn-neon py-3 text-[15px] font-semibold">
-            💬 {l(TXT.message)} {dir === 'rtl' ? 'ל' : 'to '}
-            {name}
+            💬 {l(TXT.message)} · {name}
           </button>
           <button onClick={onClose} className="rounded-full border border-white/12 bg-white/[0.05] py-2.5 text-sm font-medium text-ivory-dim">
             {l(TXT.back)}

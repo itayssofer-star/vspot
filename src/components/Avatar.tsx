@@ -1,5 +1,6 @@
 import type { Profile } from '../types';
 import { useI18n } from '../i18n/I18nProvider';
+import { SafeImg } from './SafeImg';
 
 const sizes = { sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 text-xl', match: 'size-[66px] text-2xl', lg: 'size-20 text-3xl' };
 
@@ -34,22 +35,20 @@ export function Avatar({
   const ring = glow
     ? 'ring-[1.5px] ring-gold/80 shadow-[0_0_12px_rgb(var(--c-pink)/0.55)]'
     : 'ring-2 ring-[rgb(var(--c-line)/0.27)] shadow-lg';
+  const initial = (
+    <div
+      className={`${sizes[size]} grid place-items-center rounded-full font-bold text-ivory ${ring}`}
+      style={{ background: avatarGradient(profile.hue) }}
+    >
+      {l(profile.name).charAt(0)}
+    </div>
+  );
   return (
     <div className="relative shrink-0">
       {profile.photo ? (
-        <img
-          src={profile.photo}
-          alt=""
-          loading="lazy"
-          className={`${sizes[size]} rounded-full object-cover ${ring}`}
-        />
+        <SafeImg src={profile.photo} alt="" className={`${sizes[size]} rounded-full object-cover ${ring}`} fallback={initial} />
       ) : (
-        <div
-          className={`${sizes[size]} grid place-items-center rounded-full font-bold text-ivory ${ring}`}
-          style={{ background: avatarGradient(profile.hue) }}
-        >
-          {l(profile.name).charAt(0)}
-        </div>
+        initial
       )}
       {online && (
         <span className="absolute bottom-0 end-0 size-3 rounded-full bg-gold shadow-[0_0_8px_rgb(var(--c-pink)/0.9)] ring-2 ring-ink-900" />

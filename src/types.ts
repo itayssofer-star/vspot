@@ -1,9 +1,12 @@
-export type Lang = 'en' | 'he';
+export type Lang = 'en' | 'he' | 'ar' | 'ru';
 
 /** A localized string. */
 export interface L {
   en: string;
   he: string;
+  /** Optional: otherwise looked up by the English text in src/i18n/content.ts. */
+  ar?: string;
+  ru?: string;
 }
 
 export type Intent = 'drinks' | 'chat' | 'dance' | 'deep';

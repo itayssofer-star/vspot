@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { useMe } from '../../state/MeContext';
+import { useI18n } from '../../i18n/I18nProvider';
+import type { L } from '../../types';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import { fileToDataUrl } from '../../utils/image';
 
@@ -15,26 +17,29 @@ const DEFAULT_TUNE: Tune = { light: 55, blur: 24, warm: 50 };
 type Prefs = { saveToProfile: boolean; autoInDates: boolean };
 const DEFAULT_PREFS: Prefs = { saveToProfile: true, autoInDates: true };
 
-/** This screen is always Hebrew / RTL, matching the owner's reference layout 1:1. */
-const HE = {
-  title: 'שדרוג התמונה שלך',
-  sub: 'עיבוד תאורת ערב אוטומטי למראה מחמיא',
-  before: 'לפני',
-  after: 'אחרי',
-  polishing: 'מלטשים את התמונה…',
-  upload: 'העלו או צלמו תמונה',
-  uploadHint: 'הקישו כאן כדי להתחיל',
-  enter: 'נראה מעולה • כנס ל-VibeSpot',
-  change: 'צלם או בחר תמונה אחרת',
-  saveToProfile: 'שמור תמונה לפרופיל',
-  autoInDates: 'הפעל שיפור אוטומטי בדייטים',
-  sound: 'חווה את הכניסה · Sound on',
-};
+/** Screen copy in all four languages (layout mirrors automatically for Hebrew / Arabic). */
+const TXT = {
+  title: { en: 'Upgrade your photo', he: 'שדרוג התמונה שלך', ar: 'حسّن صورتك', ru: 'Улучшите своё фото' },
+  sub: { en: 'Automatic evening-light processing for a flattering look', he: 'עיבוד תאורת ערב אוטומטי למראה מחמיא', ar: 'معالجة تلقائية بإضاءة المساء لمظهر جذاب', ru: 'Автоматическая вечерняя обработка света для выигрышного образа' },
+  before: { en: 'Before', he: 'לפני', ar: 'قبل', ru: 'До' },
+  after: { en: 'After', he: 'אחרי', ar: 'بعد', ru: 'После' },
+  polishing: { en: 'Polishing your photo…', he: 'מלטשים את התמונה…', ar: 'نصقل صورتك…', ru: 'Обрабатываем фото…' },
+  upload: { en: 'Upload or take a photo', he: 'העלו או צלמו תמונה', ar: 'ارفع أو التقط صورة', ru: 'Загрузите или сделайте фото' },
+  uploadHint: { en: 'Tap here to start', he: 'הקישו כאן כדי להתחיל', ar: 'اضغط هنا للبدء', ru: 'Нажмите здесь, чтобы начать' },
+  enter: { en: 'Looks great • Enter VibeSpot', he: 'נראה מעולה • כנס ל-VibeSpot', ar: 'تبدو رائعًا • ادخل إلى VibeSpot', ru: 'Отлично • Войти в VibeSpot' },
+  change: { en: 'Take or choose another photo', he: 'צלם או בחר תמונה אחרת', ar: 'التقط أو اختر صورة أخرى', ru: 'Сделать или выбрать другое фото' },
+  saveToProfile: { en: 'Save photo to profile', he: 'שמור תמונה לפרופיל', ar: 'احفظ الصورة في الملف الشخصي', ru: 'Сохранить фото в профиль' },
+  autoInDates: { en: 'Auto-enhance in dates', he: 'הפעל שיפור אוטומטי בדייטים', ar: 'تحسين تلقائي في المواعيد', ru: 'Автоулучшение на свиданиях' },
+  sound: { en: 'Experience the entrance · Sound on', he: 'חווה את הכניסה · Sound on', ar: 'عِش تجربة الدخول · مع الصوت', ru: 'Почувствуйте вход · со звуком' },
+  tagLight: { en: 'Smart lighting boost', he: 'שיפור תאורה חכמה', ar: 'تحسين إضاءة ذكي', ru: 'Умное улучшение света' },
+  tagBlur: { en: 'Soft background blur', he: 'ריכוך וטשטוש רקע', ar: 'تنعيم وتمويه الخلفية', ru: 'Мягкое размытие фона' },
+  tagSkin: { en: 'Natural skin tone', he: 'גוון עור טבעי', ar: 'لون بشرة طبيعي', ru: 'Естественный тон кожи' },
+} satisfies Record<string, Required<L>>;
 
-const SLIDERS: { key: keyof Tune; label: string }[] = [
-  { key: 'light', label: 'תאורת ערב' },
-  { key: 'blur', label: 'חדות וטשטוש רקע' },
-  { key: 'warm', label: 'גוון חם' },
+const SLIDERS: { key: keyof Tune; label: Required<L> }[] = [
+  { key: 'light', label: { en: 'Evening lighting', he: 'תאורת ערב', ar: 'إضاءة المساء', ru: 'Вечерний свет' } },
+  { key: 'blur', label: { en: 'Sharpness & background blur', he: 'חדות וטשטוש רקע', ar: 'الحدة وتمويه الخلفية', ru: 'Резкость и размытие фона' } },
+  { key: 'warm', label: { en: 'Warm tone', he: 'גוון חם', ar: 'لون دافئ', ru: 'Тёплый тон' } },
 ];
 
 /* ---------- Small icons ---------- */
@@ -118,6 +123,7 @@ function FeatureTag({ icon, children }: { icon: ReactNode; children: ReactNode }
  */
 export function PhotoStep({ onDone }: { onDone: () => void }) {
   const { photo, setPhoto } = useMe();
+  const { l, dir, lang } = useI18n();
   const src = photo;
   const fileRef = useRef<HTMLInputElement>(null);
   const [polishing, setPolishing] = useState(false);
@@ -159,8 +165,8 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      dir="rtl"
-      lang="he"
+      dir={dir}
+      lang={lang}
       className="relative flex h-full flex-col items-center overflow-y-auto px-4 [&>*]:shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(min(1rem,2dvh),env(safe-area-inset-top))] animate-fade-in"
       style={{
         // Obsidian noir (#06040A → #110B18) with soft amber ambience
@@ -170,8 +176,8 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
     >
       {/* Emblem + tight title block */}
       <SoundwaveEmblem />
-      <h1 className="mt-1.5 text-center text-[23px] font-semibold leading-tight tracking-[-0.01em] text-white">{HE.title} ✨</h1>
-      <p className="mt-0.5 text-center text-[13.5px] leading-snug text-[#BDB6C6]">{HE.sub}</p>
+      <h1 className="mt-1.5 text-center text-[23px] font-semibold leading-tight tracking-[-0.01em] text-white">{l(TXT.title)} ✨</h1>
+      <p className="mt-0.5 text-center text-[13.5px] leading-snug text-[#BDB6C6]">{l(TXT.sub)}</p>
 
       <input
         ref={fileRef}
@@ -212,8 +218,8 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
               <span className="grid size-16 place-items-center rounded-full border border-[#D4AF6A]/45 bg-[#D4AF6A]/[0.06] text-[#D4AF6A] shadow-[0_0_20px_-6px_rgba(160,112,58,0.7)]">
                 <CameraIcon className="size-7" />
               </span>
-              <span className="text-[15px] font-semibold text-white">{HE.upload}</span>
-              <span className="text-[12px] text-[#A9A2B2]">{HE.uploadHint}</span>
+              <span className="text-[15px] font-semibold text-white">{l(TXT.upload)}</span>
+              <span className="text-[12px] text-[#A9A2B2]">{l(TXT.uploadHint)}</span>
             </button>
           )}
 
@@ -246,7 +252,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
             <div className="absolute inset-0 overflow-hidden">
               <div className="absolute inset-0 bg-black/30" />
               <div className="absolute inset-y-0 w-full bg-linear-to-r from-transparent via-white/25 to-transparent animate-shimmer" />
-              <p className="absolute inset-x-0 bottom-6 text-center text-sm font-semibold text-white drop-shadow">{HE.polishing}</p>
+              <p className="absolute inset-x-0 bottom-6 text-center text-sm font-semibold text-white drop-shadow">{l(TXT.polishing)}</p>
             </div>
           )}
 
@@ -259,10 +265,10 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
                 style={{ left: `${split}%` }}
               />
               <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-black/45 px-2.5 py-[3px] text-[11.5px] font-medium leading-none text-white backdrop-blur">
-                {HE.before}
+                {l(TXT.before)}
               </span>
               <span className="absolute right-2 top-2 rounded-full border border-[#D4AF6A]/45 bg-[rgba(110,74,22,0.55)] px-2.5 py-[3px] text-[11.5px] font-medium leading-none text-white backdrop-blur">
-                {HE.after} ✨
+                {l(TXT.after)} ✨
               </span>
             </>
           )}
@@ -285,7 +291,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
           const v = tune[s.key];
           return (
             <label key={s.key} className="block">
-              <span className="block text-right text-[13px] font-medium leading-tight text-[#ECE6DA]">{s.label}</span>
+              <span className="block text-start text-[13px] font-medium leading-tight text-[#ECE6DA]">{l(s.label)}</span>
               <input
                 type="range"
                 min={0}
@@ -312,7 +318,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
         onClick={enter}
         className="mt-[min(1rem,2dvh)] flex w-full max-w-[330px] shrink-0 items-center justify-center gap-2.5 rounded-full border border-[#D4AF6A]/70 bg-[linear-gradient(180deg,#7A4E24_0%,#5A3818_55%,#3A2410_100%)] py-[7px] text-[15px] font-semibold text-[#F6EBD3] shadow-[0_0_20px_-6px_rgba(160,112,58,0.7),inset_0_1px_0_rgba(255,236,200,0.16)] transition hover:brightness-110 active:scale-[0.99]"
       >
-        <span>{HE.enter}</span>
+        <span>{l(TXT.enter)}</span>
         <svg viewBox="0 0 24 24" className="size-[18px] text-white/90" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
           <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -324,14 +330,14 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
         className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-[#D4AF6A] underline decoration-[#D4AF6A]/55 underline-offset-[3px]"
       >
         <CameraIcon className="size-4" />
-        {HE.change}
+        {l(TXT.change)}
       </button>
 
       {/* Feature tags */}
       <div className="mt-2.5 flex w-full max-w-[350px] flex-wrap justify-center gap-1.5">
-        <FeatureTag icon={<Check className="size-3 text-[#D4AF6A]" />}>שיפור תאורה חכמה</FeatureTag>
-        <FeatureTag icon={<PortraitIcon className="size-3 text-[#D4AF6A]" />}>ריכוך וטשטוש רקע</FeatureTag>
-        <FeatureTag icon={<Check className="size-3 text-[#D4AF6A]" />}>גוון עור טבעי</FeatureTag>
+        <FeatureTag icon={<Check className="size-3 text-[#D4AF6A]" />}>{l(TXT.tagLight)}</FeatureTag>
+        <FeatureTag icon={<PortraitIcon className="size-3 text-[#D4AF6A]" />}>{l(TXT.tagBlur)}</FeatureTag>
+        <FeatureTag icon={<Check className="size-3 text-[#D4AF6A]" />}>{l(TXT.tagSkin)}</FeatureTag>
       </div>
 
       {/* Preference micro-toggles */}
@@ -345,7 +351,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
             className="flex items-center gap-1"
           >
             <Check className={`size-3 transition ${prefs[k] ? 'text-[#D4AF6A]' : 'text-white/20'}`} />
-            {HE[k]}
+            {l(TXT[k])}
           </button>
         ))}
       </div>
@@ -355,7 +361,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
         onClick={() => (window as Window & { __playChime?: () => void }).__playChime?.()}
         className="mt-[min(0.625rem,1.2dvh)] flex items-center gap-1.5 text-[12px] text-[#8F8899]"
       >
-        <span>{HE.sound}</span>
+        <span>{l(TXT.sound)}</span>
         <SpeakerIcon className="size-4" />
       </button>
     </div>
