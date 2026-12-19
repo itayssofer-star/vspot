@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-/** Evening window: ACTIVE_START_HOUR:00 → 00:00. Change to 20 for a 20:00 start. */
-export const ACTIVE_START_HOUR = 19;
+/** Evening window: ACTIVE_START_HOUR:00 → 00:00. e.g. 18 → 18:00–00:00. */
+export const ACTIVE_START_HOUR = 18;
 export const START_LABEL = `${String(ACTIVE_START_HOUR).padStart(2, '0')}:00`;
 
 /** auto = real clock; live / off = demo overrides. */

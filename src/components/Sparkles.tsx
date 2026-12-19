@@ -1,4 +1,4 @@
-/** Scattered twinkling neon-pink four-point stars (decorative). Positions are fixed so the layout is stable. */
+/** Scattered twinkling champagne-gold four-point stars (decorative). Positions are fixed so the layout is stable. */
 const STARS = [
   { x: 6, y: 12, s: 10, d: 0 },
   { x: 92, y: 8, s: 14, d: 0.6 },
@@ -17,10 +17,10 @@ export function Sparkles({ className = '' }: { className?: string }) {
         <svg
           key={i}
           viewBox="0 0 24 24"
-          className="absolute animate-twinkle drop-shadow-[0_0_6px_rgba(255,20,147,0.9)]"
+          className="absolute animate-twinkle drop-shadow-[0_0_6px_rgba(160,112,58,0.9)]"
           style={{ left: `${st.x}%`, top: `${st.y}%`, width: st.s, height: st.s, animationDelay: `${st.d}s` }}
         >
-          <path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z" fill="#FF5CAD" />
+          <path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z" fill="#E5C17B" />
         </svg>
       ))}
     </div>

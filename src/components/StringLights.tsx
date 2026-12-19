@@ -33,7 +33,7 @@ export function StringLights() {
             top: `${b.y}%`,
             width: b.r * 2,
             height: b.r * 2,
-            background: i % 2 ? 'rgba(255,20,147,1)' : 'rgba(255,92,173,1)',
+            background: i % 2 ? 'rgba(160,112,58,1)' : 'rgba(229,193,123,1)',
             opacity: b.o,
           }}
         />
@@ -47,11 +47,11 @@ export function StringLights() {
         s.pts.map((p, j) => (
           <span
             key={`${i}-${j}`}
-            className="absolute size-2 -translate-x-1/2 rounded-full bg-[#FFC2E1] animate-twinkle"
+            className="absolute size-2 -translate-x-1/2 rounded-full bg-[#FBE7B8] animate-twinkle"
             style={{
               left: `${p.x}%`,
               top: `calc(${(p.y / 60) * 70}% + 3px)`,
-              boxShadow: '0 0 6px 2px rgba(255,120,190,0.9), 0 0 16px 6px rgba(255,92,173,0.35)',
+              boxShadow: '0 0 6px 2px rgba(245,200,120,0.9), 0 0 16px 6px rgba(229,193,123,0.35)',
               animationDelay: `${((i * 9 + j) % 7) * 0.4}s`,
             }}
           />

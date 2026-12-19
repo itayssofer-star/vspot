@@ -34,6 +34,8 @@ export interface Profile {
   lastActiveMin: number;
   /** Optional photo URL (e.g. /profiles/maya.jpg). Falls back to a gradient initial. */
   photo?: string;
+  /** Large 3:4 portrait for the live video date (e.g. /video/maya.jpg). */
+  portrait?: string;
 }
 
 export type VenueCategory = 'bar' | 'restaurant' | 'hangout';
