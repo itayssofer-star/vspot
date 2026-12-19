@@ -6,7 +6,8 @@ import { PROFILES, profileById } from '../../data/profiles';
 import { InvitePickerSheet } from '../invite/InvitePickerSheet';
 import { SafeImg } from '../../components/SafeImg';
 import { avatarGradient } from '../../components/Avatar';
-import { OffHoursLock } from '../discover/OffHoursLock';
+import { START_LABEL } from '../../hooks/useEveningStatus';
+import { formatDuration } from '../../utils/format';
 import type { DemoMode } from '../../hooks/useEveningStatus';
 
 /** Pool of people who can be "online" tonight (all with real photos), ~12. */
@@ -27,6 +28,21 @@ interface Slot {
 
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
+/** Resolves once the photo is decoded (or after a short timeout), so a swap never shows an empty frame. */
+function preload(src: string, timeoutMs = 4000) {
+  return new Promise<boolean>((resolve) => {
+    const img = new Image();
+    const done = (ok: boolean) => {
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const timer = window.setTimeout(() => done(false), timeoutMs);
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
+    img.src = src;
+  });
+}
+
 /**
  * Online tab (default landing): a live grid of 6 people from a pool of ~12. Every 2–4 min one card fades out
  * and a different person fades in with a soft gold glow pulse, and the nearby count drifts, so it never feels static.
@@ -44,12 +60,18 @@ export function OnlineView() {
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
 
-    const swap = () => {
+    let alive = true;
+    // Warm the cache with every photo in the pool, so swaps are instant
+    POOL.forEach((p) => p.photo && preload(p.photo));
+
+    const swap = async () => {
       const current = slotsRef.current;
       const hidden = POOL.filter((p) => !current.some((s) => s.id === p.id));
-      if (hidden.length) {
+      const next = hidden.length ? pick(hidden) : null;
+      // Only swap once the incoming person's PHOTO is ready; otherwise skip this round
+      if (next?.photo && (await preload(next.photo)) && alive) {
         const index = Math.floor(Math.random() * current.length);
-        const incoming = pick(hidden).id;
+        const incoming = next.id;
         setSlots((s) => s.map((x, i) => (i === index ? { ...x, phase: 'leaving' } : x)));
         later(() => setSlots((s) => s.map((x, i) => (i === index ? { id: incoming, phase: 'entering' } : x))), FADE_MS);
         later(() => setSlots((s) => s.map((x, i) => (i === index && x.id === incoming ? { ...x, phase: 'shown' } : x))), FADE_MS + GLOW_MS);
@@ -59,12 +81,15 @@ export function OnlineView() {
     };
     const schedule = () => later(swap, SWAP_MIN_MS + Math.random() * (SWAP_MAX_MS - SWAP_MIN_MS));
     schedule();
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   return (
     <div className="relative min-h-full">
-      <div className={`space-y-4 p-4 ${evening.isActive ? '' : 'pointer-events-none select-none'}`} aria-hidden={!evening.isActive}>
+      <div className="space-y-4 p-4">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-[22px] font-bold">
@@ -105,6 +130,22 @@ export function OnlineView() {
           )}
         </button>
 
+        {/* Before 18:00: a compact notice; the grid and every photo stay fully visible 24/7 */}
+        {!evening.isActive && (
+          <div className="flex items-center gap-3 rounded-2xl border border-[#D4AF6A]/35 bg-[linear-gradient(180deg,rgba(122,78,36,0.3),rgba(58,36,16,0.45))] px-4 py-3 animate-fade-up">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-[#F3E6CC]">{t('lockedTitle', { start: START_LABEL })}</p>
+              <p className="mt-0.5 text-xs text-ivory-soft">{t('opensIn', { time: START_LABEL, left: formatDuration(t, evening.minutesUntilOpen) })}</p>
+            </div>
+            <button
+              onClick={() => setTab('places')}
+              className="shrink-0 rounded-full border border-[#D4AF6A]/60 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] px-3 py-1.5 text-xs font-semibold text-[#F3E6CC]"
+            >
+              {t('tabPlaces')}
+            </button>
+          </div>
+        )}
+
         <ul className="grid grid-cols-2 gap-3">
           {slots.map((slot, i) => {
             const p = profileById(slot.id);
@@ -113,7 +154,8 @@ export function OnlineView() {
               <li key={i}>
                 <button
                   key={slot.id}
-                  onClick={() => setSelectedId(p.id)}
+                  onClick={() => evening.isActive && setSelectedId(p.id)}
+                  aria-disabled={!evening.isActive}
                   className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[#D4AF6A]/25 bg-ink-800 text-start transition-[opacity,transform] duration-700 ease-out ${
                     slot.phase === 'leaving' ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
                   } ${slot.phase === 'entering' ? 'online-in' : ''}`}
@@ -150,7 +192,6 @@ export function OnlineView() {
         <p className="text-center text-xs text-muted">{t('onlineMore', { n: more })}</p>
       </div>
 
-      {!evening.isActive && <OffHoursLock />}
       <InvitePickerSheet profileId={selectedId} onClose={() => setSelectedId(null)} />
     </div>
   );
