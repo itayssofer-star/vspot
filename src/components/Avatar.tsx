@@ -4,7 +4,7 @@ import { PresenceDot } from './PresenceDot';
 import { useI18n } from '../i18n/I18nProvider';
 import { SafeImg } from './SafeImg';
 
-const sizes = { compact: 'size-[52px] text-lg', sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 text-xl', match: 'size-[66px] text-2xl', lg: 'size-20 text-3xl' };
+const sizes = { compact: 'size-11 text-base', sm: 'size-10 text-base', md: 'size-12 text-lg', ml: 'size-14 text-xl', match: 'size-[66px] text-2xl', lg: 'size-20 text-3xl' };
 
 /**
  * Squeeze the full 0–360 spectrum into the active theme's band (--av-h0 … +--av-span, set in index.css):

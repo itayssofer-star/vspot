@@ -33,8 +33,8 @@ function TimerIcon() {
 
 /** Messages tab: active-matches strip + glass conversation cards with live-night countdown pills. */
 export function ChatList() {
-  const { t, l } = useI18n();
-  const { conversations, openChat, typing, setTab } = useApp();
+  const { t, l, dir } = useI18n();
+  const { conversations, openChat, typing, setTab, prevTab } = useApp();
   const now = useNow(15_000);
 
   const preview = (m: Message | undefined) => {
@@ -54,16 +54,30 @@ export function ChatList() {
 
   return (
     <div className="pb-6">
+      {/* Back to where the user came from (Online / My dates) */}
+      <div className="px-3 pt-3">
+        <button
+          onClick={() => setTab(prevTab)}
+          aria-label={t('back')}
+          className="flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.08] pe-4 ps-2.5 text-[14px] font-semibold text-white shadow-[0_4px_14px_-6px_rgba(0,0,0,0.8)] transition hover:bg-white/[0.14] active:scale-95"
+        >
+          <svg viewBox="0 0 24 24" className={`size-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          {t('back')}
+        </button>
+      </div>
+
       {/* Active matches */}
-      <section className="pt-5">
+      <section className="pt-3">
         <div className="flex items-baseline justify-between px-4">
           <h2 className="text-xl font-bold text-white">{t('activeMatches')}</h2>
           <span className="text-sm text-muted">{t('onlineNow')}</span>
         </div>
-        <ScrollRow outerClassName="mt-2.5" className="gap-1.5 px-3.5 pb-1 pt-1" arrowTop={30}>
+        <ScrollRow outerClassName="mt-2.5" className="gap-1.5 px-3.5 pb-1 pt-1" arrowTop={28}>
           {matches.map((p) => (
             <li key={p.id} className="shrink-0">
-              <button onClick={() => openChat(p.id)} className="flex w-[60px] flex-col items-center gap-1 p-0.5">
+              <button onClick={() => openChat(p.id)} className="flex w-[52px] flex-col items-center gap-1 p-0.5">
                 <Avatar profile={p} size="compact" glow status />
                 <span className="w-full truncate text-center text-xs font-medium text-ivory-dim">{l(p.name)}</span>
               </button>

@@ -40,6 +40,8 @@ interface AppValue {
 
   tab: Tab;
   setTab: (tab: Tab) => void;
+  /** Last tab before the Messages screen, for its back arrow. */
+  prevTab: Exclude<Tab, 'chats'>;
 
   checkedInSpotId: string | null;
   toggleCheckIn: (spotId: string) => void;
@@ -76,7 +78,14 @@ const seed = () => Object.fromEntries(SEED_CONVERSATIONS.map((c) => [c.profileId
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const evening = useEveningStatus();
-  const [tab, setTab] = useState<Tab>('online');
+  const [tab, setTabState] = useState<Tab>('online');
+  const [prevTab, setPrevTab] = useState<Exclude<Tab, 'chats'>>('online');
+  const setTab = useCallback((next: Tab) => {
+    setTabState((cur) => {
+      if (next === 'chats' && cur !== 'chats') setPrevTab(cur);
+      return next;
+    });
+  }, []);
   const [checkedInSpotId, setCheckedInSpotId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<Record<string, Conversation>>(seed);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -231,6 +240,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     evening,
     tab,
     setTab,
+    prevTab,
     checkedInSpotId,
     toggleCheckIn,
     conversations,

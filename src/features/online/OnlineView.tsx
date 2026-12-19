@@ -177,14 +177,14 @@ export function OnlineView() {
       </header>
 
       {/* Row of small round avatars (Messenger-style active row); tap → enlarged preview */}
-      <ScrollRow outerClassName="mt-3" className="gap-2 px-4 pb-1">
+      <ScrollRow outerClassName="mt-3" className="gap-2 px-4 pb-1" arrowTop={22}>
         {row.map((slot, i) => {
           const p = profileById(slot.id);
           if (!p) return null;
           return (
             <li
               key={i}
-              className={`w-[60px] shrink-0 transition-[opacity,transform] duration-700 ease-out ${slot.phase === 'leaving' ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}
+              className={`w-[52px] shrink-0 transition-[opacity,transform] duration-700 ease-out ${slot.phase === 'leaving' ? 'scale-75 opacity-0' : 'scale-100 opacity-100'}`}
             >
               <button
                 key={slot.id}
@@ -193,14 +193,14 @@ export function OnlineView() {
                 className={`flex w-full flex-col items-center ${slot.phase === 'entering' ? 'row-pop-in' : ''}`}
               >
                 <span
-                  className={`relative block size-[52px] rounded-full bg-[linear-gradient(145deg,#F4E6CB,#D4AF6A_45%,#7A4E24)] p-[1.5px] ${slot.phase === 'entering' ? 'online-in' : ''}`}
+                  className={`relative block size-11 rounded-full bg-[linear-gradient(145deg,#F4E6CB,#D4AF6A_45%,#7A4E24)] p-[1.5px] ${slot.phase === 'entering' ? 'online-in' : ''}`}
                 >
                   <span className="block size-full overflow-hidden rounded-full bg-ink-800 ring-[1.5px] ring-ink-950">
                     <Photo profile={p} className="size-full object-cover" />
                   </span>
-                  <PresenceDot presence={presenceOf(p)} className="bottom-0 end-0 size-[13px]" />
+                  <PresenceDot presence={presenceOf(p)} className="-bottom-px -end-px size-[11px]" />
                 </span>
-                <span className="mt-1 w-full truncate text-center text-[11.5px] font-semibold leading-tight text-ivory-dim">
+                <span className="mt-1 w-full truncate text-center text-[11px] font-semibold leading-tight text-ivory-dim">
                   {l(p.name)}, {p.age}
                 </span>
               </button>
