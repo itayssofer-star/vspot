@@ -33,6 +33,13 @@ const TXT = {
   tagLight: { en: 'Smart lighting boost', he: 'שיפור תאורה חכמה', ar: 'تحسين إضاءة ذكي', ru: 'Умное улучшение света' },
   tagBlur: { en: 'Soft background blur', he: 'ריכוך וטשטוש רקע', ar: 'تنعيم وتمويه الخلفية', ru: 'Мягкое размытие фона' },
   tagSkin: { en: 'Natural skin tone', he: 'גוון עור טבעי', ar: 'لون بشرة طبيعي', ru: 'Естественный тон кожи' },
+  mainSlot: { en: 'Main', he: 'ראשית', ar: 'رئيسية', ru: 'Главное' },
+  makeMain: { en: 'Set as main photo', he: 'הפוך לתמונה ראשית', ar: 'اجعلها الصورة الرئيسية', ru: 'Сделать главным фото' },
+  photoCount: { en: '{n}/4 photos', he: '{n}/4 תמונות', ar: '{n}/4 صور', ru: 'Фото: {n}/4' },
+  mainHint: { en: 'The main photo shows on your profile', he: 'התמונה הראשית מוצגת בפרופיל', ar: 'الصورة الرئيسية تظهر في ملفك', ru: 'Главное фото видно в профиле' },
+  addPhoto: { en: 'Add photo {n}', he: 'הוספת תמונה {n}', ar: 'أضف صورة {n}', ru: 'Добавить фото {n}' },
+  showPhoto: { en: 'Show photo {n}', he: 'הצגת תמונה {n}', ar: 'اعرض الصورة {n}', ru: 'Показать фото {n}' },
+  removePhoto: { en: 'Remove photo', he: 'הסרת תמונה', ar: 'إزالة الصورة', ru: 'Удалить фото' },
 } satisfies Record<string, Required<L>>;
 
 /** Look presets (replace the old sliders): each sets lighting, background depth and tone. */
@@ -125,10 +132,15 @@ function FeatureTag({ icon, children }: { icon: ReactNode; children: ReactNode }
  * feature tags, preferences and a sound line. Designed to fit one phone screen without scrolling.
  */
 export function PhotoStep({ onDone }: { onDone: () => void }) {
-  const { photo, setPhoto } = useMe();
+  const { photos, setPhotoAt, makeMain } = useMe();
   const { l, dir, lang } = useI18n();
-  const src = photo;
+  /** Slot shown in the big before/after frame; slot 0 is the main photo. */
+  const [active, setActive] = useState(0);
+  const src = photos[active];
+  const filled = photos.filter(Boolean).length;
   const fileRef = useRef<HTMLInputElement>(null);
+  /** Slot the file picker fills. */
+  const target = useRef(0);
   const [polishing, setPolishing] = useState(false);
   // Preset resets to "Classic" on every visit
   const [presetId, setPresetId] = useState<PresetId>('classic');
@@ -139,13 +151,27 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
   const dragging = useRef(false);
 
   const choose = (next: string) => {
-    setPhoto(next);
+    setPhotoAt(target.current, next);
+    setActive(target.current);
     setSplit(50);
     setPolishing(true);
   };
 
   const enter = () => onDone();
-  const pick = () => fileRef.current?.click();
+  const pick = (slot = active) => {
+    target.current = slot;
+    fileRef.current?.click();
+  };
+  const remove = (slot: number) => {
+    setPhotoAt(slot, null);
+    // The main slot never stays empty while other photos exist
+    if (slot === 0) {
+      const next = photos.findIndex((p, i) => i > 0 && p);
+      if (next > 0) makeMain(next);
+    }
+    setActive(0);
+  };
+  const fill = (txt: Required<L>, n: number) => l(txt).replace('{n}', String(n));
 
   useEffect(() => {
     if (!polishing) return;
@@ -198,7 +224,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
 
       {/* Square 1:1 frame, thin champagne→gold edge with a warm glow */}
       <div
-        className="relative mt-[min(0.85rem,1.6dvh)] w-[min(310px,88%,max(30dvh,calc(100dvh-500px)))] shrink-0 rounded-[16px] p-px shadow-[10px_0_24px_-12px_rgba(212,175,106,0.6)]"
+        className="relative mt-[min(0.85rem,1.6dvh)] w-[min(300px,84%,max(27dvh,calc(100dvh-590px)))] shrink-0 rounded-[16px] p-px shadow-[10px_0_24px_-12px_rgba(212,175,106,0.6)]"
         style={{ background: src ? 'linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.1) 49%, #D9AE62 51%, #F0C77E 100%)' : 'rgba(229,193,123,0.35)' }}
       >
         <div
@@ -216,7 +242,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
           {/* Empty slot: prompt to upload or take a photo */}
           {!src && (
             <button
-              onClick={pick}
+              onClick={() => pick()}
               className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[radial-gradient(ellipse_at_center,rgba(160,112,58,0.10),transparent_70%)] text-center"
             >
               <span className="grid size-16 place-items-center rounded-full border border-[#D4AF6A]/45 bg-[#D4AF6A]/[0.06] text-[#D4AF6A] shadow-[0_0_20px_-6px_rgba(160,112,58,0.7)]">
@@ -289,8 +315,74 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
+      {/* 4 photo slots: the first is the main photo; tap a filled slot to show it above, an empty one to add */}
+      <div className="mt-[min(1.35rem,2.6dvh)] w-full max-w-[300px]">
+        <ul className="grid grid-cols-4 gap-2">
+          {photos.map((p, i) => {
+            const on = i === active;
+            return (
+              <li key={i} className="relative">
+                <button
+                  type="button"
+                  onClick={() => (p ? setActive(i) : pick(i))}
+                  aria-label={fill(p ? TXT.showPhoto : TXT.addPhoto, i + 1)}
+                  aria-pressed={p ? on : undefined}
+                  className={`relative block aspect-square w-full overflow-hidden rounded-xl transition ${
+                    p
+                      ? on
+                        ? 'ring-2 ring-[#D4AF6A] shadow-[0_0_14px_-3px_rgba(212,175,106,0.8)]'
+                        : 'ring-1 ring-white/15 opacity-80 hover:opacity-100'
+                      : i === 0
+                        ? 'border border-dashed border-[#D4AF6A]/70 bg-[#D4AF6A]/[0.07]'
+                        : 'border border-dashed border-white/20 bg-white/[0.03] hover:border-[#D4AF6A]/50'
+                  }`}
+                >
+                  {p ? (
+                    <img src={p} alt="" draggable={false} className="size-full object-cover" style={{ filter: afterFilter }} />
+                  ) : (
+                    <span className={`grid size-full place-items-center text-[22px] font-light leading-none ${i === 0 ? 'text-[#E5C17B]' : 'text-white/35'}`}>+</span>
+                  )}
+                  {i === 0 && (
+                    <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgba(58,36,16,0.92)_45%)] pb-[3px] pt-2 text-center text-[10px] font-bold leading-none text-[#F6E3B8]">
+                      ★ {l(TXT.mainSlot)}
+                    </span>
+                  )}
+                </button>
+                {p && (
+                  <button
+                    type="button"
+                    onClick={() => remove(i)}
+                    aria-label={l(TXT.removePhoto)}
+                    className="absolute -end-1.5 -top-1.5 grid size-5 place-items-center rounded-full border border-white/25 bg-[#0B0711] text-[11px] leading-none text-white/85 shadow"
+                  >
+                    ×
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+          <span className="text-[#A9A2B2]">{fill(TXT.photoCount, filled)}</span>
+          {active > 0 && src ? (
+            <button
+              type="button"
+              onClick={() => {
+                makeMain(active);
+                setActive(0);
+              }}
+              className="font-semibold text-[#E5C17B] underline decoration-[#D4AF6A]/50 underline-offset-2"
+            >
+              ★ {l(TXT.makeMain)}
+            </button>
+          ) : (
+            <span className="text-[#8F8899]">{l(TXT.mainHint)}</span>
+          )}
+        </div>
+      </div>
+
       {/* Look presets: horizontally scrollable pills (swipe / drag / wheel); edges fade so the next pill peeks in */}
-      <div role="radiogroup" aria-label={l(TXT.title)} className="mt-[min(1.3rem,2.6dvh)] w-full max-w-[330px]">
+      <div role="radiogroup" aria-label={l(TXT.title)} className="mt-[min(0.6rem,1.2dvh)] w-full max-w-[330px]">
         <ScrollRow
           arrowTop={21}
           className="gap-2 px-1 py-1.5 [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]"
@@ -333,7 +425,7 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
 
       {/* Change photo link */}
       <button
-        onClick={pick}
+        onClick={() => pick()}
         className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-[#D4AF6A] underline decoration-[#D4AF6A]/55 underline-offset-[3px]"
       >
         <CameraIcon className="size-4" />

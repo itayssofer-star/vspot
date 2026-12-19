@@ -13,10 +13,17 @@ interface MeValue {
   /** Data URL, kept in memory only: every visit starts with an empty photo slot. */
   photo: string | null;
   setPhoto: (src: string | null) => void;
+  /** All profile photo slots (PHOTO_SLOTS); slot 0 is the main photo (= photo). Memory only. */
+  photos: (string | null)[];
+  setPhotoAt: (index: number, src: string | null) => void;
+  /** Move a slot's photo into the main slot (the old main takes its place). */
+  makeMain: (index: number) => void;
   preset: PolishPreset;
   setPreset: (p: PolishPreset) => void;
   restartOnboarding: () => void;
 }
+
+export const PHOTO_SLOTS = 4;
 
 const MeContext = createContext<MeValue | null>(null);
 
@@ -37,7 +44,20 @@ export function MeProvider({ children }: { children: ReactNode }) {
   const [stage, setStage] = useState<OnboardingStage>('splash');
   const [onboarded, setOnboarded] = usePersistentState('onboarded', false);
   const [name, setName] = usePersistentState('name', '');
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<(string | null)[]>(() => Array(PHOTO_SLOTS).fill(null));
+  const photo = photos[0];
+  const setPhotoAt = useCallback((index: number, src: string | null) => {
+    setPhotos((prev) => prev.map((p, i) => (i === index ? src : p)));
+  }, []);
+  const setPhoto = useCallback((src: string | null) => setPhotoAt(0, src), [setPhotoAt]);
+  const makeMain = useCallback((index: number) => {
+    setPhotos((prev) => {
+      if (!index || !prev[index]) return prev;
+      const next = [...prev];
+      [next[0], next[index]] = [next[index], next[0]];
+      return next;
+    });
+  }, []);
   const [preset, setPreset] = usePersistentState<PolishPreset>('preset', 'natural');
 
   const completeOnboarding = useCallback(() => {
@@ -52,7 +72,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
 
   return (
     <MeContext.Provider
-      value={{ stage, setStage, onboarded, completeOnboarding, name, setName, photo, setPhoto, preset, setPreset, restartOnboarding }}
+      value={{ stage, setStage, onboarded, completeOnboarding, name, setName, photo, setPhoto, photos, setPhotoAt, makeMain, preset, setPreset, restartOnboarding }}
     >
       {children}
     </MeContext.Provider>
