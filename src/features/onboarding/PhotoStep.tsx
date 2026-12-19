@@ -4,15 +4,14 @@ import { useI18n } from '../../i18n/I18nProvider';
 import type { L } from '../../types';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import { fileToDataUrl } from '../../utils/image';
+import { LogoIcon } from '../../components/Logo';
+import { ScrollRow } from '../../components/ScrollRow';
 
 const POLISH_MS = 1300;
 
 /* Obsidian-noir + warm gold palette for this screen only. */
-/** Slider thumbs: deeper warm champagne-gold. */
-const THUMB = '#D4AF6A';
-
-type Tune = { light: number; blur: number; warm: number };
-const DEFAULT_TUNE: Tune = { light: 55, blur: 24, warm: 50 };
+/** Strength of each effect (0–100) plus an optional extra tone filter. */
+type Tune = { light: number; blur: number; warm: number; extra?: string };
 
 type Prefs = { saveToProfile: boolean; autoInDates: boolean };
 const DEFAULT_PREFS: Prefs = { saveToProfile: true, autoInDates: true };
@@ -36,10 +35,14 @@ const TXT = {
   tagSkin: { en: 'Natural skin tone', he: 'גוון עור טבעי', ar: 'لون بشرة طبيعي', ru: 'Естественный тон кожи' },
 } satisfies Record<string, Required<L>>;
 
-const SLIDERS: { key: keyof Tune; label: Required<L> }[] = [
-  { key: 'light', label: { en: 'Evening lighting', he: 'תאורת ערב', ar: 'إضاءة المساء', ru: 'Вечерний свет' } },
-  { key: 'blur', label: { en: 'Sharpness & background blur', he: 'חדות וטשטוש רקע', ar: 'الحدة وتمويه الخلفية', ru: 'Резкость и размытие фона' } },
-  { key: 'warm', label: { en: 'Warm tone', he: 'גוון חם', ar: 'لون دافئ', ru: 'Тёплый тон' } },
+/** Look presets (replace the old sliders): each sets lighting, background depth and tone. */
+type PresetId = 'classic' | 'impressive' | 'style' | 'cool' | 'casual';
+const PRESETS: { id: PresetId; label: Required<L>; tune: Tune }[] = [
+  { id: 'classic', label: { en: 'Classic', he: 'קלאסי', ar: 'كلاسيكي', ru: 'Классика' }, tune: { light: 55, blur: 24, warm: 50 } },
+  { id: 'impressive', label: { en: 'Impressive', he: 'מרשים', ar: 'مُبهر', ru: 'Эффектно' }, tune: { light: 85, blur: 48, warm: 60, extra: 'contrast(1.06) saturate(1.08)' } },
+  { id: 'style', label: { en: 'Style', he: 'סטייל', ar: 'أنيق', ru: 'Стиль' }, tune: { light: 60, blur: 62, warm: 28, extra: 'contrast(1.1)' } },
+  { id: 'cool', label: { en: 'Cool', he: 'מגניב', ar: 'رائع', ru: 'Круто' }, tune: { light: 52, blur: 32, warm: 4, extra: 'hue-rotate(-8deg) saturate(0.94)' } },
+  { id: 'casual', label: { en: 'Effortless', he: 'זרוק', ar: 'عفوي', ru: 'Небрежно' }, tune: { light: 36, blur: 10, warm: 36, extra: 'contrast(0.97)' } },
 ];
 
 /* ---------- Small icons ---------- */
@@ -118,7 +121,7 @@ function FeatureTag({ icon, children }: { icon: ReactNode; children: ReactNode }
 }
 
 /**
- * Photo upgrade step (always Hebrew/RTL): square before/after split, three gold sliders, bronze entry button,
+ * Photo upgrade step (always Hebrew/RTL): square before/after split, five look-preset pills, bronze entry button,
  * feature tags, preferences and a sound line. Designed to fit one phone screen without scrolling.
  */
 export function PhotoStep({ onDone }: { onDone: () => void }) {
@@ -127,8 +130,9 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
   const src = photo;
   const fileRef = useRef<HTMLInputElement>(null);
   const [polishing, setPolishing] = useState(false);
-  // Slider positions reset on every visit
-  const [tune, setTune] = useState<Tune>(DEFAULT_TUNE);
+  // Preset resets to "Classic" on every visit
+  const [presetId, setPresetId] = useState<PresetId>('classic');
+  const tune = PRESETS.find((p) => p.id === presetId)!.tune;
   const [prefs, setPrefs] = usePersistentState<Prefs>('photoPrefs', DEFAULT_PREFS);
   /** Divider position, % from the left. Drag the photo to move it. */
   const [split, setSplit] = useState(50);
@@ -154,8 +158,8 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
     setSplit(Math.min(92, Math.max(8, ((e.clientX - r.left) / r.width) * 100)));
   };
 
-  // Simulated polish driven by the sliders (0–100 each)
-  const afterFilter = `brightness(${0.92 + tune.light * 0.0008}) contrast(${1.05 + tune.blur * 0.001}) saturate(${1.03 + tune.warm * 0.002}) sepia(${tune.warm * 0.0011})`;
+  // Simulated polish driven by the chosen preset (0–100 each)
+  const afterFilter = `brightness(${0.92 + tune.light * 0.0008}) contrast(${1.05 + tune.blur * 0.001}) saturate(${1.03 + tune.warm * 0.002}) sepia(${tune.warm * 0.0011}) ${tune.extra ?? ''}`;
   // Depth: only the outer corners soften; the face and shirt stay fully sharp
   const bgBlur = tune.blur * 0.035;
   const sharpMask = 'radial-gradient(ellipse 62% 78% at 50% 48%, transparent 72%, #000 100%)';
@@ -285,32 +289,35 @@ export function PhotoStep({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
-      {/* Sliders: compact, right-aligned labels, champagne-gold thumbs */}
-      <div className="mt-[min(1.3rem,2.6dvh)] w-full max-w-[330px] space-y-[min(0.4rem,0.8dvh)]">
-        {SLIDERS.map((s) => {
-          const v = tune[s.key];
-          return (
-            <label key={s.key} className="block">
-              <span className="block text-start text-[13px] font-medium leading-tight text-[#ECE6DA]">{l(s.label)}</span>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={v}
-                disabled={polishing}
-                onChange={(e) => setTune({ ...tune, [s.key]: Number(e.target.value) })}
-                className="lux-range mt-1 w-full"
-                dir="ltr"
-                style={
-                  {
-                    '--thumb': THUMB,
-                    background: `linear-gradient(90deg, rgba(110,74,22,0.35) 0%, rgba(229,193,123,0.75) ${v * 0.75}%, rgba(237,211,156,0.85) ${v}%, rgba(255,255,255,0.07) ${v}%)`,
-                  } as CSSProperties
-                }
-              />
-            </label>
-          );
-        })}
+      {/* Look presets: horizontally scrollable pills (swipe / drag / wheel); edges fade so the next pill peeks in */}
+      <div role="radiogroup" aria-label={l(TXT.title)} className="mt-[min(1.3rem,2.6dvh)] w-full max-w-[330px]">
+        <ScrollRow
+          arrowTop={21}
+          className="gap-2 px-1 py-1.5 [mask-image:linear-gradient(90deg,transparent,#000_7%,#000_93%,transparent)]"
+        >
+          {PRESETS.map((p) => {
+            const on = p.id === presetId;
+            return (
+              <li key={p.id} className="shrink-0">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  disabled={polishing}
+                  onClick={() => setPresetId(p.id)}
+                  className={`flex h-[38px] min-w-[96px] items-center justify-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold transition-[background,border-color,color,box-shadow] duration-300 ${
+                    on
+                      ? 'border-[#D4AF6A] bg-[linear-gradient(180deg,rgba(122,78,36,0.85),rgba(58,36,16,0.92))] text-[#F6EBD3] shadow-[0_0_16px_-3px_rgba(212,175,106,0.75),inset_0_1px_0_rgba(255,236,200,0.18)]'
+                      : 'border-white/12 bg-white/[0.04] text-[#BDB6C6] hover:border-[#D4AF6A]/45 hover:text-[#ECE6DA]'
+                  }`}
+                >
+                  {p.id === 'classic' && <LogoIcon size={18} animated={false} />}
+                  {l(p.label)}
+                </button>
+              </li>
+            );
+          })}
+        </ScrollRow>
       </div>
 
       {/* Main entry button: wide and slim, dark amber-bronze with a glowing gold edge */}
