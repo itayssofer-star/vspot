@@ -150,15 +150,43 @@
       #boot-splash .star svg { display: block; width: var(--s); height: var(--s); filter: drop-shadow(0 0 4px rgba(212, 175, 106, 0.8)); }
       #boot-splash .dot { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #f6e3b8; box-shadow: 0 0 6px 1px rgba(212, 175, 106, 0.7); opacity: 0; animation: bs-shimmer var(--d) ease-in-out var(--t) infinite; }
 
-      /* "Tap for sound": only shown while audio is still locked */
-      #boot-splash .tap {
-        position: absolute; left: 50%; bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px)); transform: translateX(-50%);
-        display: flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
-        border: 1px solid rgba(212, 175, 106, 0.35); background: rgba(20, 14, 24, 0.6); color: #d9cdb6;
-        font: 500 12.5px/1 "Heebo", ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
-        opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+      /* Pre-splash: nothing but a soft breathing gold glow and the entry button (logo stays hidden until the tap) */
+      #boot-splash .pre {
+        position: absolute; inset: 0; pointer-events: none; transition: opacity 1.4s ease;
+        background: radial-gradient(ellipse 90% 70% at 50% 50%, #140c07 0%, #0b0705 55%, #06040a 100%);
       }
-      #boot-splash .tap.show { opacity: 1; animation: bs-breathe 2s ease-in-out infinite; }
+      #boot-splash .pre i {
+        position: absolute; left: 50%; top: 50%; width: min(120vw, 620px); aspect-ratio: 1; transform: translate(-50%, -50%);
+        border-radius: 50%; will-change: opacity, transform;
+        background: radial-gradient(circle, rgba(226, 186, 116, 0.2) 0%, rgba(160, 108, 52, 0.1) 30%, transparent 62%);
+        animation: bs-breath 4.2s ease-in-out infinite;
+      }
+      #boot-splash.go .pre { opacity: 0; }
+      #boot-splash .gate {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        background: none; border: 0; padding: 12px; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+        animation: bs-gate-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards;
+      }
+      #boot-splash .gbtn {
+        display: inline-flex; align-items: center; gap: 10px; padding: 16px 30px; border-radius: 999px;
+        font: 700 18px/1 "Heebo", ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.01em; color: #1c1108; white-space: nowrap;
+        background: linear-gradient(180deg, #f3dca6 0%, #d4af6a 45%, #9c6b32 100%);
+        border: 1px solid rgba(255, 236, 196, 0.7);
+        box-shadow: 0 0 0 1px rgba(122, 78, 36, 0.6), 0 0 28px rgba(212, 175, 106, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        animation: bs-gate-glow 2.6s ease-in-out infinite;
+        transition: transform 0.15s ease;
+      }
+      #boot-splash .gate:active .gbtn { transform: scale(0.96); }
+      #boot-splash .gate:focus-visible .gbtn { outline: 2px solid #f6e3b8; outline-offset: 4px; }
+      #boot-splash .gsub { font: 500 13px/1.2 "Heebo", ui-sans-serif, system-ui, sans-serif; color: #c9a46a; letter-spacing: 0.03em; opacity: 0.85; }
+      #boot-splash.go .gate { opacity: 0; transform: translate(-50%, -50%) scale(0.92); pointer-events: none; }
+      #boot-splash .lift, #boot-splash .fx { transition: opacity 0.5s ease; }
+      #boot-splash:not(.go) .lift, #boot-splash:not(.go) .fx { opacity: 0; }
+      @keyframes bs-breath { 0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+      @keyframes bs-gate-glow { 0%, 100% { box-shadow: 0 0 0 1px rgba(122, 78, 36, 0.6), 0 0 22px rgba(212, 175, 106, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5); } 50% { box-shadow: 0 0 0 1px rgba(122, 78, 36, 0.6), 0 0 42px rgba(226, 186, 116, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5); } }
+      @keyframes bs-gate-in { from { opacity: 0; transform: translate(-50%, -44%); filter: blur(6px); } to { opacity: 1; transform: translate(-50%, -50%); filter: blur(0); } }
 
       @keyframes bs-drift { from { transform: translateY(8px); } to { transform: translateY(-14px); } }
       @keyframes bs-reveal { from { --a: 0deg; } to { --a: 375deg; } }
@@ -205,7 +233,8 @@
       /* Hold every animation at its first frame until the logo fonts are loaded and the page is actually visible
          (mobile: slow font fetch / background preload would otherwise cut the timeline short). Deliberately no
          prefers-reduced-motion override: Samsung power-saving reports "reduce" and the splash must still play. */
-      #boot-splash:not(.go) *, #boot-splash:not(.go) *::before, #boot-splash:not(.go) *::after { animation-play-state: paused !important; }
+      #boot-splash:not(.go) .amb, #boot-splash:not(.go) .fx *, #boot-splash:not(.go) .lift, #boot-splash:not(.go) .lift *,
+      #boot-splash:not(.go) .lift *::before, #boot-splash:not(.go) .lift *::after { animation-play-state: paused !important; }
       /* Android: 100vh includes the hidden URL bar; size to the visible viewport */
       @supports (height: 1dvh) {
         #boot-splash { height: 100dvh; }
@@ -214,7 +243,7 @@
     </style>
   </head>
   <body>
-    <div id="boot-splash" role="img" aria-label="VibeSpot">
+    <div id="boot-splash">
       <div class="amb" aria-hidden="true"></div>
       <div class="fx" aria-hidden="true"><span class="star" style="left:14%;top:30%;--s:9px;--t:0.3s;--d:4.2s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:82%;top:26%;--s:11px;--t:0.9s;--d:4.8s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:24%;top:62%;--s:7px;--t:1.6s;--d:4s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:76%;top:64%;--s:8px;--t:0.5s;--d:4.4s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:50%;top:18%;--s:6px;--t:2.2s;--d:3.8s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:8%;top:48%;--s:6px;--t:2.8s;--d:4.6s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:90%;top:46%;--s:7px;--t:1.2s;--d:4.1s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:36%;top:78%;--s:6px;--t:3s;--d:3.9s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:64%;top:80%;--s:9px;--t:0.1s;--d:4.7s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="star" style="left:58%;top:34%;--s:5px;--t:2.5s;--d:3.6s"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9Z"/></svg></span><span class="dot" style="left:20%;top:22%;--t:0.2s;--d:2.4s"></span><span class="dot" style="left:70%;top:18%;--t:0.8s;--d:2.8s"></span><span class="dot" style="left:88%;top:34%;--t:1.4s;--d:2.2s"></span><span class="dot" style="left:10%;top:40%;--t:0.6s;--d:3s"></span><span class="dot" style="left:30%;top:46%;--t:1.9s;--d:2.6s"></span><span class="dot" style="left:68%;top:50%;--t:0.4s;--d:2.3s"></span><span class="dot" style="left:84%;top:58%;--t:2.3s;--d:2.9s"></span><span class="dot" style="left:16%;top:70%;--t:1.1s;--d:2.5s"></span><span class="dot" style="left:46%;top:72%;--t:0.7s;--d:2.7s"></span><span class="dot" style="left:56%;top:86%;--t:1.7s;--d:2.4s"></span><span class="dot" style="left:26%;top:88%;--t:2.6s;--d:3.1s"></span><span class="dot" style="left:78%;top:88%;--t:0.3s;--d:2.6s"></span><span class="dot" style="left:40%;top:28%;--t:2s;--d:2.2s"></span><span class="dot" style="left:92%;top:76%;--t:1.5s;--d:2.8s"></span><span class="dot" style="left:6%;top:84%;--t:0.9s;--d:2.5s"></span><span class="dot" style="left:60%;top:12%;--t:1.3s;--d:3s"></span></div>
       <div class="lift">
@@ -253,10 +282,14 @@
           <div class="live" dir="ltr"><i></i>LIVE • 18:00 - 00:00</div>
         </div>
       </div>
-      <div class="tap" id="bs-tap" aria-hidden="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5Z" stroke-linejoin="round"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" stroke-linecap="round"/></svg>
-        <span id="bs-tap-text">Tap for sound</span>
-      </div>
+      <div class="pre" aria-hidden="true"><i></i></div>
+      <button class="gate" id="bs-gate" type="button" dir="rtl">
+        <span class="gbtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4v-5Z" stroke-linejoin="round"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" stroke-linecap="round"/></svg>
+          <span id="bs-gate-text">כניסה ל-VibeSpot</span>
+        </span>
+        <span class="gsub" id="bs-gate-sub">הקש לכניסה עם סאונד</span>
+      </button>
     </div>
     <script>
       (function () {
@@ -293,13 +326,20 @@
 
         /* ---- Dissolve: lift + fade + blur once 5 s have passed AND the app has rendered (≈5.85 s total) ---- */
         var el = document.getElementById('boot-splash');
-        var tapHint = document.getElementById('bs-tap');
-        // "Tap for sound" in the saved app language (same storage key as the React i18n provider)
+        var gate = document.getElementById('bs-gate');
+        // Entry button in the saved app language (same storage key as the React i18n provider); Hebrew by default
         try {
-          var TAP = { en: 'Tap for sound', he: 'הקישו להפעלת הסאונד', ar: 'اضغط لتشغيل الصوت', ru: 'Нажмите, чтобы включить звук' };
-          var savedLang = localStorage.getItem('vibespot.lang');
-          var tapText = document.getElementById('bs-tap-text');
-          if (tapText && TAP[savedLang]) { tapText.textContent = TAP[savedLang]; tapText.lang = savedLang; }
+          var GATE = {
+            en: ['Enter VibeSpot', 'Tap to enter with sound', 'ltr'],
+            ar: ['الدخول إلى VibeSpot', 'اضغط للدخول مع الصوت', 'rtl'],
+            ru: ['Войти в VibeSpot', 'Нажмите, чтобы войти со звуком', 'ltr'],
+          };
+          var g = GATE[localStorage.getItem('vibespot.lang')];
+          if (g && gate) {
+            document.getElementById('bs-gate-text').textContent = g[0];
+            document.getElementById('bs-gate-sub').textContent = g[1];
+            gate.dir = g[2];
+          }
         } catch (e) {}
         var timeUp = false, ready = false;
         function hide() {
@@ -386,8 +426,6 @@
 
         function done() {
           played = true;
-          if (tapHint) tapHint.classList.remove('show');
-          events.forEach(function (e) { window.removeEventListener(e, unlock, true); });
         }
         function ensureCtx() {
           if (!ctx) { try { ctx = new AC(); } catch (e) { return false; } }
@@ -405,17 +443,6 @@
           onStart(function () { render(elapsed()); });
           done();
         }
-        var events = ['touchend', 'click', 'keydown'];
-        events.forEach(function (e) { window.addEventListener(e, unlock, true); });
-
-        // Desktop browsers often allow it straight away
-        if (ensureCtx()) {
-          if (ctx.state === 'running') { onStart(function () { render(elapsed()); }); done(); }
-          else if (ctx.resume) ctx.resume().then(function () { if (!played && ctx.state === 'running') { onStart(function () { render(elapsed()); }); done(); } }, function () {});
-        }
-        // Still locked once the emblem has formed: invite a tap
-        onStart(function () { setTimeout(function () { if (!played && tapHint) tapHint.classList.add('show'); }, 1800); });
-
         // Replay on demand (photo-upgrade "Sound on" line); called from a tap, so audio is allowed
         window.__playChime = function () {
           if (!ensureCtx()) return;
@@ -433,24 +460,13 @@
           var q = startQ.splice(0);
           for (var i = 0; i < q.length; i++) q[i]();
         }
-        function whenVisible(fn) {
-          if (document.visibilityState !== 'hidden') return fn();
-          document.addEventListener('visibilitychange', function h() {
-            if (document.visibilityState === 'hidden') return;
-            document.removeEventListener('visibilitychange', h);
-            fn();
-          });
-        }
-        var fontsReady;
-        try {
-          fontsReady = Promise.all([
-            document.fonts.load('500 54px "Cormorant Garamond"', 'VibeSpot'),
-            document.fonts.load('600 12px "Heebo"', 'LIVE'),
-          ]);
-        } catch (e) { fontsReady = Promise.resolve(); }
-        Promise.race([fontsReady.catch(function () {}), new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
-          // Two frames so the first painted frame is frame 0 of the animation
-          whenVisible(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); });
+        // Warm the wordmark fonts while the entry button waits
+        try { document.fonts.load('500 54px "Cormorant Garamond"', 'VibeSpot'); document.fonts.load('600 12px "Heebo"', 'LIVE'); } catch (e) {}
+        // The tap is the user gesture: unlock audio, hide the button, start the logo sequence + jingle together
+        if (gate) gate.addEventListener('click', function () {
+          if (started) return;
+          unlock();
+          go();
         });
       })();
     </script>
