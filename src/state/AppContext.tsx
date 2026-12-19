@@ -13,12 +13,24 @@ export interface ActiveGame {
   messageId: string;
 }
 
-/** She must have replied this many times before calls unlock (my own messages don't count). */
-export const CALL_UNLOCK_REPLIES = 20;
+/** Mutual messages needed (OR one finished icebreaker game) to unlock voice calls + tonight's venue discount. */
+export const UNLOCK_MUTUAL = 8;
 
-/** Her text replies in a thread (call-request cards don't count). */
-export const repliesFrom = (conv: Conversation | undefined) =>
-  conv ? conv.messages.filter((m) => m.from === 'them' && !m.call).length : 0;
+/** Mutual messages: back-and-forth exchanges, i.e. the smaller of my and her text messages (cards don't count). */
+export const mutualFrom = (conv: Conversation | undefined) => {
+  if (!conv) return 0;
+  const text = conv.messages.filter((m) => !m.call && !m.game);
+  const mine = text.filter((m) => m.from === 'me').length;
+  const hers = text.filter((m) => m.from === 'them').length;
+  return Math.min(mine, hers);
+};
+
+/** Unlock state for a chat: 8 mutual messages or a finished game together. */
+export function unlockOf(conv: Conversation | undefined) {
+  const mutual = mutualFrom(conv);
+  const gameDone = !!conv?.messages.some((m) => m.game?.status === 'done');
+  return { mutual, gameDone, left: Math.max(0, UNLOCK_MUTUAL - mutual), unlocked: gameDone || mutual >= UNLOCK_MUTUAL };
+}
 
 export interface ApprovedCall {
   profileId: string;
@@ -210,7 +222,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (profileId, kind) => {
       const conv = conversationsRef.current[profileId];
       // Gate: her replies, and at most one open request per chat
-      if (repliesFrom(conv) < CALL_UNLOCK_REPLIES) return;
+      if (!unlockOf(conv).unlocked) return;
       if (conv?.messages.some((m) => m.call && m.call.status !== 'done')) return;
       const id = makeId();
       appendMessage(profileId, { id, from: 'me', at: Date.now(), call: { kind, status: 'pending' } }, false);

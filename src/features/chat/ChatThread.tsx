@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
-import { CALL_UNLOCK_REPLIES, repliesFrom, useApp } from '../../state/AppContext';
+import { UNLOCK_MUTUAL, unlockOf, useApp } from '../../state/AppContext';
 import type { CallKind } from '../../types';
-import { START_LABEL } from '../../hooks/useEveningStatus';
 import { Avatar } from '../../components/Avatar';
 import { profileById } from '../../data/profiles';
 import { spotById } from '../../data/spots';
@@ -13,7 +12,7 @@ import { PerkSuggestSheet } from './PerkSuggestSheet';
 
 export function ChatThread({ profileId }: { profileId: string }) {
   const { t, l, dir } = useI18n();
-  const { conversations, typing, sendMessage, closeChat, evening, requestCall } = useApp();
+  const { conversations, typing, sendMessage, closeChat, evening, requestCall, setTab } = useApp();
   const [draft, setDraft] = useState('');
   const [suggestOpen, setSuggestOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -22,23 +21,25 @@ export function ChatThread({ profileId }: { profileId: string }) {
   const conv = conversations[profileId];
   const messages = conv?.messages ?? [];
   const isTyping = typing[profileId];
-  const canSend = evening.isActive;
-  // Messaging-first gate: only HER replies count toward unlocking calls
-  const replies = repliesFrom(conv);
-  const unlocked = replies >= CALL_UNLOCK_REPLIES;
+  // Text chat is open 24/7
+  const canSend = true;
+  // Gate: 8 mutual messages OR one finished icebreaker game → voice call (anytime) + tonight's venue discount (18:00–00:00)
+  const gate = unlockOf(conv);
+  const unlocked = gate.unlocked;
+  const discountLive = unlocked && evening.isActive;
   const openRequest = messages.some((m) => m.call && m.call.status !== 'done');
   // Celebrate the moment the gate opens during this chat
   const [justUnlocked, setJustUnlocked] = useState(false);
-  const prevReplies = useRef(replies);
+  const wasUnlocked = useRef(unlocked);
   useEffect(() => {
-    if (prevReplies.current < CALL_UNLOCK_REPLIES && replies >= CALL_UNLOCK_REPLIES) {
+    if (!wasUnlocked.current && unlocked) {
       setJustUnlocked(true);
       const id = setTimeout(() => setJustUnlocked(false), 4500);
-      prevReplies.current = replies;
+      wasUnlocked.current = true;
       return () => clearTimeout(id);
     }
-    prevReplies.current = replies;
-  }, [replies]);
+    wasUnlocked.current = unlocked;
+  }, [unlocked]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -73,7 +74,7 @@ export function ChatThread({ profileId }: { profileId: string }) {
             {isTyping ? <span className="text-pink">{t('typing')}</span> : <>{spot?.emoji} {spot && l(spot.name)}</>}
           </p>
         </div>
-        {/* Call squares: muted & locked until she has replied 20 times, then warm gold */}
+        {/* Call squares: muted & locked until 8 mutual messages or one finished game, then warm gold */}
         <div className="flex shrink-0 gap-2">
           {(['voice', 'video'] as const).map((kind) => (
             <CallSquare
@@ -88,23 +89,45 @@ export function ChatThread({ profileId }: { profileId: string }) {
         </div>
       </div>
 
-      {/* Progress toward unlocking calls */}
+      {/* Gold progress toward voice call + tonight's venue discount */}
       {!unlocked ? (
-        <div className="flex items-center gap-2.5 border-b border-white/[0.06] bg-black/25 px-4 py-1.5 text-[11.5px] text-muted">
-          <span className="shrink-0">🔒 {t('callProgress', { n: replies })}</span>
-          <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
-            <span
-              className="block h-full rounded-full bg-[linear-gradient(90deg,#7A4E24,#D4AF6A)] transition-[width] duration-700"
-              style={{ width: `${(replies / CALL_UNLOCK_REPLIES) * 100}%` }}
-            />
-          </span>
+        <div className="border-b border-[#D4AF6A]/20 bg-[linear-gradient(180deg,rgba(58,36,16,0.55),rgba(20,13,9,0.55))] px-4 py-2">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+              <span
+                className="block h-full rounded-full bg-[linear-gradient(90deg,#7A4E24,#D4AF6A,#F3DCA6)] shadow-[0_0_8px_rgba(212,175,106,0.6)] transition-[width] duration-700"
+                style={{ width: `${(gate.mutual / UNLOCK_MUTUAL) * 100}%` }}
+              />
+            </span>
+            <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#E5C17B]" dir="ltr">
+              {gate.mutual}/{UNLOCK_MUTUAL}
+            </span>
+          </div>
+          <p className="mt-1 text-[11.5px] leading-snug text-[#D9CBB0]">
+            🔒 {t('unlockProgress', { n: gate.left })}{' '}
+            <button onClick={() => setTab('games')} className="font-semibold text-[#E5C17B] underline decoration-[#D4AF6A]/50 underline-offset-2">
+              🎲 {t('playGameLink')}
+            </button>
+          </p>
+        </div>
+      ) : discountLive ? (
+        <div className="flex items-center gap-2 border-b border-[#D4AF6A]/30 bg-[linear-gradient(90deg,rgba(58,36,16,0.7),rgba(122,78,36,0.45),rgba(58,36,16,0.7))] px-4 py-2">
+          <p className="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-[#F6EBD3]">
+            <TicketIcon className="me-1 inline size-4 -translate-y-px text-[#E5C17B]" />
+            {justUnlocked ? `${t('callsUnlocked')} · ` : ''}{t('discountLive')}
+          </p>
+          <button
+            onClick={() => setSuggestOpen(true)}
+            className="shrink-0 rounded-full border border-[#F3DCA6]/70 bg-[linear-gradient(180deg,#F0D49A,#D4AF6A_45%,#9C6B32)] px-3 py-1 text-[11.5px] font-bold text-[#1C1108] shadow-[0_0_12px_-3px_rgba(212,175,106,0.8)] active:scale-95"
+          >
+            {t('pickDiscountPlace')}
+          </button>
         </div>
       ) : (
-        justUnlocked && (
-          <div className="border-b border-[#D4AF6A]/25 bg-[#3A2410]/50 px-4 py-1.5 text-center text-[12px] font-semibold text-[#F0DDB4] animate-fade-in">
-            {t('callsUnlocked')}
-          </div>
-        )
+        <div className="border-b border-[#D4AF6A]/25 bg-[#3A2410]/45 px-4 py-1.5 text-center text-[11.5px] font-medium leading-snug text-[#F0DDB4]">
+          <PhoneIcon className="me-1 inline size-3.5 -translate-y-px text-[#E5C17B]" />
+          {t('unlockedDaytime')}
+        </div>
       )}
 
       {/* Messages */}
@@ -146,12 +169,14 @@ export function ChatThread({ profileId }: { profileId: string }) {
       <div className="border-t border-[rgb(var(--c-line)/0.21)] bg-[rgb(var(--c-surface)/0.92)] p-3">
         {canSend ? (
           <>
-            <button
-              onClick={() => setSuggestOpen(true)}
-              className="mb-2 rounded-full bg-gold/10 px-3 py-1 text-xs font-medium text-gold ring-1 ring-gold/30"
-            >
-              🎟️ {t('suggestPerk')}
-            </button>
+            {discountLive && (
+              <button
+                onClick={() => setSuggestOpen(true)}
+                className="mb-2 rounded-full bg-gold/10 px-3 py-1 text-xs font-medium text-gold ring-1 ring-gold/30"
+              >
+                🎟️ {t('suggestPerk')}
+              </button>
+            )}
             <form onSubmit={submit} className="flex gap-2">
               <input
                 value={draft}
@@ -169,11 +194,7 @@ export function ChatThread({ profileId }: { profileId: string }) {
               </button>
             </form>
           </>
-        ) : (
-          <p className="rounded-xl bg-ivory/5 px-3 py-3 text-center text-xs text-muted">
-            🔒 {t('chatLocked', { start: START_LABEL })}
-          </p>
-        )}
+        ) : null}
       </div>
 
       <PerkSuggestSheet
@@ -205,5 +226,14 @@ function CallSquare({ kind, unlocked, disabled, title, onClick }: { kind: CallKi
       {kind === 'voice' ? <PhoneIcon /> : <VideoIcon />}
       {!unlocked && <span className="absolute -bottom-1 -end-1 text-[9px]">🔒</span>}
     </button>
+  );
+}
+
+function TicketIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+      <path d="M3.25 7.5a1.75 1.75 0 0 1 1.75-1.75h14a1.75 1.75 0 0 1 1.75 1.75v2a2.5 2.5 0 0 0 0 5v2a1.75 1.75 0 0 1-1.75 1.75H5a1.75 1.75 0 0 1-1.75-1.75v-2a2.5 2.5 0 0 0 0-5Z" />
+      <path d="m8.9 9.6 3.1 5.4 3.1-5.4" />
+    </svg>
   );
 }
