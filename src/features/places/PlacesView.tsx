@@ -181,8 +181,15 @@ export function PlacesView() {
                   <span className="mt-0.5 text-[6.5px] font-semibold tracking-[0.12em]">{p.word}</span>
                 </div>
                 {/* Tonight's perk */}
-                <span className="absolute inset-x-2 bottom-2 w-fit max-w-[calc(100%-1rem)] rounded-full border border-[#D4AF6A]/55 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] px-2 py-0.5 text-[9.5px] font-extrabold uppercase leading-tight tracking-wide text-white shadow-[0_0_10px_-2px_rgba(160,112,58,0.6)]">
-                  {l(p.perk)}
+                {/* Discounts are live only in the evening window (18:00–00:00) */}
+                <span
+                  className={`absolute inset-x-2 bottom-2 w-fit max-w-[calc(100%-1rem)] rounded-full border px-2 py-0.5 text-[9.5px] font-extrabold uppercase leading-tight tracking-wide ${
+                    evening.isActive
+                      ? 'border-[#D4AF6A]/55 bg-[linear-gradient(180deg,#7A4E24,#3A2410)] text-white shadow-[0_0_10px_-2px_rgba(160,112,58,0.6)]'
+                      : 'border-white/15 bg-black/60 text-white/60'
+                  }`}
+                >
+                  {evening.isActive ? l(p.perk) : <>🔒 {l(p.perk)} · {t('perkLockedUntil')}</>}
                 </span>
               </div>
               <div className="p-3">

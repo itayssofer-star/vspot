@@ -9,7 +9,7 @@ import { ICEBREAKERS } from '../../data/chat';
 
 export function ProfileSheet({ profile, onClose }: { profile: Profile | null; onClose: () => void }) {
   const { t, l } = useI18n();
-  const { openChat, sendMessage, evening } = useApp();
+  const { openChat, sendMessage } = useApp();
   if (!profile) return null;
   const spot = spotById(profile.spotId);
 
@@ -46,8 +46,8 @@ export function ProfileSheet({ profile, onClose }: { profile: Profile | null; on
         ))}
       </div>
 
-      {evening.isActive ? (
-        <>
+      {/* Messaging is open 24/7 */}
+      <>
           <p className="mb-2 mt-5 text-xs font-semibold text-muted">{t('icebreakers')}</p>
           <div className="space-y-2">
             {ICEBREAKERS.slice(0, 3).map((ib, idx) => (
@@ -66,12 +66,7 @@ export function ProfileSheet({ profile, onClose }: { profile: Profile | null; on
           >
             💬 {t('sayHi')}
           </button>
-        </>
-      ) : (
-        <button disabled className="mt-5 w-full rounded-xl bg-ivory/5 py-3 text-sm text-muted-dim">
-          🔒 {t('sayHi')}
-        </button>
-      )}
+      </>
     </BottomSheet>
   );
 }
