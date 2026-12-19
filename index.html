@@ -463,6 +463,8 @@
         // Warm the wordmark fonts while the entry button waits
         try { document.fonts.load('500 54px "Cormorant Garamond"', 'VibeSpot'); document.fonts.load('600 12px "Heebo"', 'LIVE'); } catch (e) {}
         // The tap is the user gesture: unlock audio, hide the button, start the logo sequence + jingle together
+        // Read-only status for testing: audio context state + whether the jingle was scheduled
+        window.__splashAudio = function () { return { state: ctx ? ctx.state : 'none', played: played }; };
         if (gate) gate.addEventListener('click', function () {
           if (started) return;
           unlock();
