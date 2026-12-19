@@ -3,6 +3,7 @@ import type { L, Profile } from '../../types';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useMe } from '../../state/MeContext';
 import { START_LABEL } from '../../hooks/useEveningStatus';
+import { ConnectingOverlay } from './ConnectingOverlay';
 
 /**
  * Live video date (matches the owner's "Calling" reference):
@@ -10,7 +11,10 @@ import { START_LABEL } from '../../hooks/useEveningStatus';
  */
 
 const RING_MS = 2800;
-const CALL_SECONDS = 3 * 60 + 45;
+/** Video date length: 15:00 countdown. */
+const CALL_SECONDS = 15 * 60;
+/** "She answered — connecting…" overlay between ringing and the live call. */
+const CONNECT_MS = 2600;
 
 type PlaceOption = {
   id: 'cafe' | 'wine' | 'dinner';
@@ -210,7 +214,7 @@ function Bokeh() {
 export function LiveDateFlow({ profile, onClose, onMessage }: { profile: Profile; onClose: () => void; onMessage: () => void }) {
   const { l, dir } = useI18n();
   const { photo } = useMe();
-  const [stage, setStage] = useState<'ringing' | 'live' | 'confirmed'>('ringing');
+  const [stage, setStage] = useState<'ringing' | 'connecting' | 'live' | 'confirmed'>('ringing');
   const [secondsLeft, setSecondsLeft] = useState(CALL_SECONDS);
   const [camOn, setCamOn] = useState(true);
   const [micOn, setMicOn] = useState(true);
@@ -226,7 +230,13 @@ export function LiveDateFlow({ profile, onClose, onMessage }: { profile: Profile
 
   useEffect(() => {
     if (stage !== 'ringing') return;
-    const id = setTimeout(() => setStage('live'), RING_MS);
+    const id = setTimeout(() => setStage('connecting'), RING_MS);
+    return () => clearTimeout(id);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage !== 'connecting') return;
+    const id = setTimeout(() => setStage('live'), CONNECT_MS);
     return () => clearTimeout(id);
   }, [stage]);
 
@@ -293,6 +303,11 @@ export function LiveDateFlow({ profile, onClose, onMessage }: { profile: Profile
         <span className="relative mt-2 text-xs text-muted">{l(TXT.cancel)}</span>
       </div>
     );
+  }
+
+  /* ---------------- She answered: connecting ---------------- */
+  if (stage === 'connecting') {
+    return <ConnectingOverlay profile={profile} callLabel={`${pad(Math.floor(CALL_SECONDS / 60))}:${pad(CALL_SECONDS % 60)}`} />;
   }
 
   /* ---------------- Confirmed ---------------- */

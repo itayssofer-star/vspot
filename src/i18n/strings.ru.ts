@@ -33,6 +33,12 @@ export const ru: Record<StringKey, string> = {
   onlineMore: '+{n} ещё онлайн поблизости',
   onlineJustIn: 'Только что онлайн',
   onlineMessages: 'Сообщения',
+  connAnswered_woman: "{name} ответила на звонок • соединяем",
+  connAnswered_man: "{name} ответил на звонок • соединяем",
+  connAnswered_nonbinary: "{name} ответил(а) на звонок • соединяем",
+  connOpening: "Соединяем… звонок начнётся сразу! ({time} мин)",
+  connYou: "Вы",
+  connVip: "VIP-бонус в ARIA Lounge откроется после звонка",
 
   tabDiscover: 'Места',
   tabChats: 'Сообщения',

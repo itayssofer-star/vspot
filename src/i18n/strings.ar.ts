@@ -33,6 +33,12 @@ export const ar: Record<StringKey, string> = {
   onlineMore: '+{n} متصلون آخرون في المنطقة',
   onlineJustIn: 'اتصل الآن',
   onlineMessages: 'الرسائل',
+  connAnswered_woman: "{name} ردّت على المكالمة • جارٍ الاتصال",
+  connAnswered_man: "{name} ردّ على المكالمة • جارٍ الاتصال",
+  connAnswered_nonbinary: "{name} ردّ/ت على المكالمة • جارٍ الاتصال",
+  connOpening: "جارٍ الاتصال... المكالمة تبدأ فورًا! ({time} د)",
+  connYou: "أنت",
+  connVip: "ميزة VIP في ARIA Lounge تُفتح عند انتهاء المكالمة",
 
   tabDiscover: 'الأماكن',
   tabChats: 'الرسائل',

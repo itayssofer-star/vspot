@@ -289,3 +289,15 @@
 @media (prefers-reduced-motion: reduce) {
   .online-in { animation: none; }
 }
+
+/* Connecting overlay: golden audio-wave bars */
+.conn-wave {
+  animation: conn-wave 0.9s ease-in-out infinite alternate;
+}
+@keyframes conn-wave {
+  from { transform: scaleY(0.3); opacity: 0.6; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn-wave { animation: none; }
+}

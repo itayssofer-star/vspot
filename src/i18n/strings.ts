@@ -35,6 +35,12 @@ const en = {
   onlineMore: '+{n} more online nearby',
   onlineJustIn: 'Just online',
   onlineMessages: 'Messages',
+  connAnswered_woman: "{name} answered the call • connecting",
+  connAnswered_man: "{name} answered the call • connecting",
+  connAnswered_nonbinary: "{name} answered the call • connecting",
+  connOpening: "Connecting… the call opens right away! ({time} min)",
+  connYou: "You",
+  connVip: "The VIP perk at ARIA Lounge unlocks when the call ends",
 
   // Tabs
   tabDiscover: 'Spots',
@@ -301,6 +307,12 @@ const he: Record<StringKey, string> = {
   onlineMore: '+{n} מחוברים נוספים באזור',
   onlineJustIn: 'התחבר/ה עכשיו',
   onlineMessages: 'הודעות',
+  connAnswered_woman: "{name} ענתה לשיחה • מתחברים",
+  connAnswered_man: "{name} ענה לשיחה • מתחברים",
+  connAnswered_nonbinary: "{name} ענה/תה לשיחה • מתחברים",
+  connOpening: "מתחבר... השיחה נפתחת מיד! ({time} דק׳)",
+  connYou: "אתה",
+  connVip: "הטבת ה-VIP ל-ARIA Lounge תיפתח בסיום השיחה",
 
   tabDiscover: 'מקומות',
   tabChats: 'הודעות',

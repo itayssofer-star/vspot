@@ -12,9 +12,9 @@ import type { DemoMode } from '../../hooks/useEveningStatus';
 /** Pool of people who can be "online" tonight (all with real photos), ~12. */
 const POOL: Profile[] = PROFILES.filter((p) => p.photo).slice(0, 12);
 const VISIBLE = 6;
-/** Every 60–120 s one person signs off and someone else comes online. */
-const SWAP_MIN_MS = 60_000;
-const SWAP_MAX_MS = 120_000;
+/** Every few minutes (2–4) exactly one person signs off and one new person comes online. */
+const SWAP_MIN_MS = 120_000;
+const SWAP_MAX_MS = 240_000;
 const FADE_MS = 700;
 const GLOW_MS = 2200;
 
@@ -28,7 +28,7 @@ interface Slot {
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
 /**
- * Online tab (default landing): a live grid of 6 people from a pool of ~12. Every 60–120 s one card fades out
+ * Online tab (default landing): a live grid of 6 people from a pool of ~12. Every 2–4 min one card fades out
  * and a different person fades in with a soft gold glow pulse, and the nearby count drifts, so it never feels static.
  */
 export function OnlineView() {
