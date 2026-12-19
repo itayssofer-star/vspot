@@ -101,7 +101,7 @@ export const ar: Record<StringKey, string> = {
   onlineStatus_nonbinary: "متصل/ة الآن",
   onlineAt: "في \u2068{venue}\u2069",
   onlineOnTheWay: "في الطريق للسهر",
-  onlineNewBanner: "شخص جديد اتصل للتو!",
+  onlineNewBanner: "أمسية تعارف",
   quickVideoDate: "موعد فيديو سريع",
   contactedAgo: "تم التواصل قبل دقيقة",
   opensAtShort: "مواعيد الفيديو تفتح في {start}",

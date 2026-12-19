@@ -160,7 +160,7 @@ export function OnlineView() {
             aria-label={t('onlineMessages')}
             className="relative mt-1 grid size-9 shrink-0 place-items-center rounded-full border border-[#D4AF6A]/40 bg-black/30 text-gold"
           >
-            <ChatIcon />
+            <MicIcon />
             {unreadTotal > 0 && (
               <span className="absolute -end-1 -top-1 min-w-4 rounded-full border border-[#D4AF6A]/70 bg-linear-to-b from-[#7A4E24] to-[#3A2410] px-1 text-[10px] font-bold leading-4 text-white">
                 {unreadTotal}
@@ -420,6 +420,13 @@ function StatusMark({ status }: { status: OnlineStatus }) {
   return <span className="shrink-0 text-[10px] text-[#E5C17B]">➜</span>;
 }
 
+/** Voice / audio-call icon for the floating inbox button. */
+const MicIcon = () => (
+  <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" aria-hidden>
+    <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fillOpacity={0.18} />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" />
+  </svg>
+);
 const ChatIcon = () => (
   <svg viewBox="0 0 24 24" className="size-4 text-ivory-dim" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
     <path d="M12 4.5c4.7 0 8 3 8 6.8s-3.3 6.8-8 6.8c-.9 0-1.8-.1-2.6-.3L5 19.5l1.2-3.3C4.8 14.9 4 13.2 4 11.3 4 7.5 7.3 4.5 12 4.5Z" strokeLinejoin="round" />

@@ -101,7 +101,7 @@ export const ru: Record<StringKey, string> = {
   onlineStatus_nonbinary: "Сейчас онлайн",
   onlineAt: "В {venue}",
   onlineOnTheWay: "Уже в пути",
-  onlineNewBanner: "Только что появился кто-то новый!",
+  onlineNewBanner: "Вечер знакомств",
   quickVideoDate: "Быстрое видеосвидание",
   contactedAgo: "На связи минуту назад",
   opensAtShort: "Видеосвидания откроются в {start}",
