@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { useApp } from '../../state/AppContext';
 import { Avatar } from '../../components/Avatar';
 import { ScrollRow } from '../../components/ScrollRow';
+import { LogoIcon } from '../../components/Logo';
 import { profileById } from '../../data/profiles';
 import { spotById } from '../../data/spots';
 import { venueById } from '../../data/venues';
@@ -54,24 +55,29 @@ export function ChatList() {
 
   return (
     <div className="pb-6">
-      {/* Back to where the user came from (Online / My dates) */}
-      <div className="px-3 pt-3">
-        <button
-          onClick={() => setTab(prevTab)}
-          aria-label={t('back')}
-          className="flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.08] pe-4 ps-2.5 text-[14px] font-semibold text-white shadow-[0_4px_14px_-6px_rgba(0,0,0,0.8)] transition hover:bg-white/[0.14] active:scale-95"
-        >
-          <svg viewBox="0 0 24 24" className={`size-5 ${dir === 'rtl' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          {t('back')}
-        </button>
-      </div>
-
       {/* Active matches */}
-      <section className="pt-3">
-        <div className="flex items-baseline justify-between px-4">
-          <h2 className="text-xl font-bold text-white">{t('activeMatches')}</h2>
+      <section className="pt-2">
+        <div className="flex items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* Back: mini V emblem with a small arrow on its outer edge → previous screen */}
+            <button
+              onClick={() => setTab(prevTab)}
+              aria-label={t('back')}
+              title={t('back')}
+              className="relative grid size-10 shrink-0 place-items-center rounded-full border border-[#D4AF6A]/55 bg-[radial-gradient(circle_at_50%_35%,rgba(122,78,36,0.45),rgba(6,4,10,0.9))] shadow-[0_0_14px_-4px_rgba(212,175,106,0.6)] transition hover:border-[#D4AF6A] active:scale-95"
+            >
+              <LogoIcon size={26} animated={false} />
+              <span
+                aria-hidden
+                className={`absolute top-1/2 grid size-[18px] -translate-y-1/2 place-items-center rounded-full border border-[#D4AF6A]/70 bg-[#06040A] text-white ${dir === 'rtl' ? '-right-2' : '-left-2'}`}
+              >
+                <svg viewBox="0 0 24 24" className={`size-3 ${dir === 'rtl' ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 5 7 7-7 7" />
+                </svg>
+              </span>
+            </button>
+            <h2 className="truncate text-xl font-bold text-white">{t('activeMatches')}</h2>
+          </div>
           <span className="text-sm text-muted">{t('onlineNow')}</span>
         </div>
         <ScrollRow outerClassName="mt-2.5" className="gap-1.5 px-3.5 pb-1 pt-1" arrowTop={28}>
@@ -87,7 +93,7 @@ export function ChatList() {
       </section>
 
       {/* Conversations */}
-      <section className="px-4 pt-5">
+      <section className="px-4 pt-4">
         <h1 className="flex items-center gap-2.5 text-xl font-bold text-white">
           {t('messages')}
           {unreadChats > 0 && (

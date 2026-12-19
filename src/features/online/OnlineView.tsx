@@ -133,7 +133,7 @@ export function OnlineView() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(122,78,36,0.22),transparent_70%)]" />
 
       {/* LIVE pill: tonight's hours; tap cycles the demo clock (real → live → off) */}
-      <div className="relative flex justify-center pt-3">
+      <div className="relative flex justify-center pt-1.5">
         <button
           onClick={evening.cycleMode}
           title={t('demoHint')}
@@ -151,7 +151,7 @@ export function OnlineView() {
       </div>
 
       {/* Title */}
-      <header className="relative px-5 pt-4">
+      <header className="relative px-5 pt-2">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-[27px] font-extrabold leading-tight tracking-tight text-white">{t('onlineNow')} ✨</h1>
           {/* Inbox (unread badge) */}

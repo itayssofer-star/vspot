@@ -3,6 +3,23 @@ import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } f
 /** Back-off between retries after a failed load (ms). */
 const RETRY_DELAYS = [0, 1200, 3500, 8000, 20000];
 
+/** Temporary diagnostics: report each failing image once per page load to /api/imglog (Vercel logs). */
+const reported = new Set<string>();
+function report(src: string, stage: string, info: { status?: number; error?: string; type?: string }) {
+  const key = `${stage}:${src.split('?')[0]}`;
+  if (reported.has(key) || reported.size > 40) return;
+  reported.add(key);
+  const body = JSON.stringify({ src, stage, ...info, online: navigator.onLine, page: location.pathname + location.search });
+  try {
+    if (!navigator.sendBeacon?.('/api/imglog', new Blob([body], { type: 'application/json' }))) {
+      fetch('/api/imglog', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {});
+    }
+  } catch {
+    /* diagnostics must never break the page */
+  }
+  console.warn('[SafeImg] image failed', stage, src, info);
+}
+
 /** Photos fetched as blobs (fallback path), shared across components. */
 const blobCache = new Map<string, Promise<string | null>>();
 
@@ -15,9 +32,22 @@ function fetchAsBlobUrl(src: string) {
   let p = blobCache.get(src);
   if (!p) {
     p = fetch(src, { cache: 'reload', credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
-      .then((b) => (b.size > 0 ? URL.createObjectURL(b) : null))
-      .catch(() => null)
+      .then((r) => {
+        if (!r.ok) {
+          report(src, 'fetch', { status: r.status, type: r.headers.get('content-type') ?? '' });
+          return Promise.reject(new Error(String(r.status)));
+        }
+        return r.blob();
+      })
+      .then((b) => {
+        if (b.size > 0) return URL.createObjectURL(b);
+        report(src, 'fetch', { error: 'empty body', type: b.type });
+        return null;
+      })
+      .catch((e: unknown) => {
+        report(src, 'fetch', { error: e instanceof Error ? e.message : String(e) });
+        return null;
+      })
       .then((u) => {
         if (!u) blobCache.delete(src); // allow a later try
         return u;
@@ -70,6 +100,7 @@ export function SafeImg({
 
   const onError = () => {
     if (attempt >= 1) setFailed(true);
+    if (attempt >= 1) report(src, 'img', { error: `img onerror (attempt ${attempt + 1})` });
     // From the second failure on: try the fetch()/blob path (once per round)
     if (attempt >= 1 && !triedBlob.current && !src.startsWith('data:')) {
       triedBlob.current = true;
@@ -81,7 +112,10 @@ export function SafeImg({
     if (attempt < RETRY_DELAYS.length) window.setTimeout(() => alive.current && setAttempt((a) => a + 1), delay);
   };
 
-  if (!src) return <>{fallback}</>;
+  if (!src) {
+    report('(empty)', 'nosrc', { error: 'missing src' });
+    return <>{fallback}</>;
+  }
   const url = blobUrl ?? (attempt === 0 || src.startsWith('data:') ? src : `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}-${Date.now()}`);
   return (
     <>
